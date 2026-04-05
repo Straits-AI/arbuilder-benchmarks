@@ -43,7 +43,11 @@ def run_l1(model, api_key, tasks_dir, output_dir):
                 tools=ARBUILDER_TOOL_DEFINITIONS,
                 temperature=0,
             )
-            result = evaluate_tool_selection(task.expected_tools, response.tool_calls)
+            result = evaluate_tool_selection(
+                task.expected_tools,
+                response.tool_calls,
+                also_accept=task.also_accept if task.also_accept else None,
+            )
             result.task_id = task.id
             result_dict = result.to_dict()
             result_dict["category"] = task.category
