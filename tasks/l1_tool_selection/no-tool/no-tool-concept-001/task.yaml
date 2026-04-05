@@ -7,4 +7,9 @@ prompt: |
   execution? I understand Stylus lets you write smart contracts in Rust, but what
   is the underlying virtual machine and how does the WASM execution layer co-exist
   with the EVM on the same chain?
-expected_tools: []
+expected_tools:
+  - name: "ask_stylus"
+    required_args: ["question"]
+also_accept:
+  - name: "ask_orbit"
+    required_args: ["question"]

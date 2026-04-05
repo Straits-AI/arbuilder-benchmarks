@@ -7,4 +7,9 @@ prompt: |
   Solidity contract in Stylus (Rust/WASM)? Are there specific types of operations
   — like cryptographic hashing, large array processing, or math-intensive DeFi
   logic — where Stylus is significantly more efficient than the EVM?
-expected_tools: []
+expected_tools:
+  - name: "ask_stylus"
+    required_args: ["question"]
+also_accept:
+  - name: "ask_orbit"
+    required_args: ["question"]

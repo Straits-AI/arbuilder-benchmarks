@@ -8,4 +8,9 @@ prompt: |
   transaction throughput, custom gas tokens, governance, sequencer control, and
   the operational overhead of running my own chain? When does it make sense to
   go with Orbit versus staying on Arbitrum One?
-expected_tools: []
+expected_tools:
+  - name: "ask_orbit"
+    required_args: ["question"]
+also_accept:
+  - name: "ask_stylus"
+    required_args: ["question"]

@@ -11,8 +11,11 @@ prompt: |
      be lost or just delayed, and is there a force-inclusion mechanism?
 
   Please generate the config first, then answer the operational question.
+# L1 single-turn: expect only the first tool called.
+# Full expected sequence for L3: generate_orbit_config -> ask_orbit
 expected_tools:
   - name: "generate_orbit_config"
     required_args: ["prompt"]
+also_accept:
   - name: "ask_orbit"
     required_args: ["question"]

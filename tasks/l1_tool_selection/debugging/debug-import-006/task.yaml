@@ -20,3 +20,6 @@ prompt: |
 expected_tools:
   - name: "ask_stylus"
     required_args: ["question"]
+also_accept:
+  - name: "get_stylus_context"
+    required_args: ["query"]

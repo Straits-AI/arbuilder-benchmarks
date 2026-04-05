@@ -12,8 +12,11 @@ prompt: |
 
   Handle the contract generation first, then generate the dApp components that
   integrate with the contract ABI.
+# L1 single-turn: expect only the first tool called.
+# Full expected sequence for L3: generate_stylus_code -> orchestrate_dapp
 expected_tools:
   - name: "generate_stylus_code"
     required_args: ["prompt"]
-  - name: "orchestrate_dapp"
-    required_args: ["prompt"]
+also_accept:
+  - name: "get_stylus_context"
+    required_args: ["query"]

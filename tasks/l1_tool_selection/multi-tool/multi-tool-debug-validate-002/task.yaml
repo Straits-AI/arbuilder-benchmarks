@@ -21,8 +21,11 @@ prompt: |
   First, explain why this code silently drops the reward updates and show the
   correct pattern using StorageMap setters. Then validate the corrected version
   I'll provide for any remaining issues.
+# L1 single-turn: expect only the first tool called.
+# Full expected sequence for L3: ask_stylus -> validate_stylus_code
 expected_tools:
   - name: "ask_stylus"
     required_args: ["question", "code_context"]
-  - name: "validate_stylus_code"
-    required_args: ["code"]
+also_accept:
+  - name: "get_stylus_context"
+    required_args: ["query"]

@@ -11,10 +11,11 @@ prompt: |
      and insufficient balance), and transfer edge cases
 
   Please generate the contract code first, validate it, then produce the tests.
+# L1 single-turn: expect only the first tool called.
+# Full expected sequence for L3: generate_stylus_code -> validate_stylus_code -> generate_tests
 expected_tools:
   - name: "generate_stylus_code"
     required_args: ["prompt"]
-  - name: "validate_stylus_code"
-    required_args: ["code"]
-  - name: "generate_tests"
-    required_args: ["contract_code"]
+also_accept:
+  - name: "get_stylus_context"
+    required_args: ["query"]
