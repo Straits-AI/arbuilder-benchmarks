@@ -1,0 +1,16 @@
+id: "l3-debug-sdk-migration-003"
+layer: "l3_agentic"
+category: "debugging"
+difficulty: "hard"
+prompt: |
+  This contract uses the old stylus-sdk 0.9 API but our Cargo.toml has 0.10.0.
+  The `msg::sender()` and `msg::value()` functions were removed. Read the code
+  in src/lib.rs, migrate to the 0.10 API (`self.vm().msg_sender()`,
+  `self.vm().msg_value()`), and verify it compiles with
+  `cargo check --target wasm32-unknown-unknown`.
+docker_image: "arbuilder-bench/stylus-base:latest"
+validation:
+  compilation: true
+  tests:
+    fail_to_pass: []
+    pass_to_pass: []

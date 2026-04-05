@@ -1,0 +1,14 @@
+id: "l3-debug-storage-002"
+layer: "l3_agentic"
+category: "debugging"
+difficulty: "easy"
+prompt: |
+  This Stylus contract has a bug. The deposit function doesn't persist changes.
+  Read the code in src/lib.rs, find the bug, fix it, and verify it compiles
+  with `cargo check --target wasm32-unknown-unknown`.
+docker_image: "arbuilder-bench/stylus-base:latest"
+validation:
+  compilation: true
+  tests:
+    fail_to_pass: []
+    pass_to_pass: []

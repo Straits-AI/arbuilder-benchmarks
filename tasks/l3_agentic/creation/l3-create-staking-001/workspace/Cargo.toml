@@ -1,0 +1,23 @@
+[package]
+name = "bench_contract"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+stylus-sdk = "0.10.0"
+alloy-primitives = "1.0.1"
+alloy-sol-types = "1.0.1"
+
+[lib]
+crate-type = ["lib", "cdylib"]
+
+[[bin]]
+name = "bench_contract"
+path = "src/main.rs"
+
+[profile.release]
+codegen-units = 1
+strip = true
+lto = true
+panic = "abort"
+opt-level = "s"

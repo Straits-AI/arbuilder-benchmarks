@@ -1,0 +1,14 @@
+id: "l3-create-counter-001"
+layer: "l3_agentic"
+category: "creation"
+difficulty: "easy"
+prompt: |
+  Create a Stylus counter contract from scratch. It should have increment,
+  decrement, and get_count functions. Write the code to src/lib.rs and verify
+  it compiles with `cargo check --target wasm32-unknown-unknown`.
+docker_image: "arbuilder-bench/stylus-base:latest"
+validation:
+  compilation: true
+  tests:
+    fail_to_pass: []
+    pass_to_pass: []

@@ -1,0 +1,16 @@
+id: "l3-create-staking-001"
+layer: "l3_agentic"
+category: "creation"
+difficulty: "hard"
+prompt: |
+  Create a simple staking contract in Stylus. Users can stake (deposit ETH
+  tracked per address), unstake (withdraw their full stake), and check their
+  stake balance. Use sol_storage! with a mapping for stakes and a uint256 for
+  total_staked. Write to src/lib.rs and verify it compiles with
+  `cargo check --target wasm32-unknown-unknown`.
+docker_image: "arbuilder-bench/stylus-base:latest"
+validation:
+  compilation: true
+  tests:
+    fail_to_pass: []
+    pass_to_pass: []

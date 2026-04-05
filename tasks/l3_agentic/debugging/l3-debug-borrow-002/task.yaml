@@ -1,0 +1,14 @@
+id: "l3-debug-borrow-002"
+layer: "l3_agentic"
+category: "debugging"
+difficulty: "medium"
+prompt: |
+  This contract has a borrow checker error. Read the code in src/lib.rs, fix
+  the borrowing issue, and verify it compiles with
+  `cargo check --target wasm32-unknown-unknown`.
+docker_image: "arbuilder-bench/stylus-base:latest"
+validation:
+  compilation: true
+  tests:
+    fail_to_pass: []
+    pass_to_pass: []

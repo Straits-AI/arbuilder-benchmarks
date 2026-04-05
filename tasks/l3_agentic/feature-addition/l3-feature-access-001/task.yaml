@@ -1,0 +1,18 @@
+id: "l3-feature-access-001"
+layer: "l3_agentic"
+category: "feature-addition"
+difficulty: "hard"
+prompt: |
+  Add owner-based access control to this contract. Add an `owner` field
+  (address type in sol_storage!). Add an `init` function that sets the owner
+  to msg_sender (can only be called once — if owner is already set, return
+  early). Make `mint` only callable by the owner — return an error if the
+  caller is not the owner. Use sol! to define an
+  `error NotOwner(address caller, address owner);`. Verify it compiles with
+  `cargo check --target wasm32-unknown-unknown`.
+docker_image: "arbuilder-bench/stylus-base:latest"
+validation:
+  compilation: true
+  tests:
+    fail_to_pass: []
+    pass_to_pass: []

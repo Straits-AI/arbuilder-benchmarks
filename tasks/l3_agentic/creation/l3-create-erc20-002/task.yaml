@@ -1,0 +1,15 @@
+id: "l3-create-erc20-002"
+layer: "l3_agentic"
+category: "creation"
+difficulty: "medium"
+prompt: |
+  Create a basic ERC20 token contract in Stylus. It needs: name() returning
+  'BenchToken', symbol() returning 'BNCH', total_supply, balance_of, and
+  transfer. Write to src/lib.rs and make sure it compiles with
+  `cargo check --target wasm32-unknown-unknown`.
+docker_image: "arbuilder-bench/stylus-base:latest"
+validation:
+  compilation: true
+  tests:
+    fail_to_pass: []
+    pass_to_pass: []

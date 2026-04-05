@@ -1,0 +1,16 @@
+id: "l3-feature-events-001"
+layer: "l3_agentic"
+category: "feature-addition"
+difficulty: "medium"
+prompt: |
+  Add event emission to this counter contract. Define a `CountChanged` event
+  with fields `old_value` (uint256) and `new_value` (uint256) using the `sol!`
+  macro. Emit it in the increment function. Make sure to add the needed imports
+  (`use alloy_sol_types::sol;`). Verify it compiles with
+  `cargo check --target wasm32-unknown-unknown`.
+docker_image: "arbuilder-bench/stylus-base:latest"
+validation:
+  compilation: true
+  tests:
+    fail_to_pass: []
+    pass_to_pass: []
