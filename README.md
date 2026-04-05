@@ -69,6 +69,7 @@ ARBuilder-benchmarks/
 │       └── base_tools.py      # Low-level Docker tools (bash, file_read, file_write, file_search)
 ├── evaluation/
 │   ├── tool_match.py          # L1 tool selection evaluator (L1Result, evaluate_tool_selection)
+│   ├── execution.py           # L2 execution evaluator (L2Result, evaluate_execution)
 │   └── report.py              # Report generation (L1Report)
 ├── tasks/                     # L1/L2/L3 task definitions (YAML)
 ├── docker/                    # Docker base image for task sandboxing
@@ -142,6 +143,7 @@ If a `workspace/` directory exists alongside `task.yaml`, its path is automatica
 | ARBuilder Tool Defs | `harness/tools/arbuilder_defs.py` | All 19 ARBuilder MCP tools in OpenAI format |
 | Base Tools | `harness/tools/base_tools.py` | Low-level Docker-env tools: bash, file_read, file_write, file_search |
 | L1 Evaluator | `evaluation/tool_match.py` | Tool selection scoring (precision, recall, arg completeness) |
+| L2 Evaluator | `evaluation/execution.py` | Compilation and test pass rate scoring (L2Result, evaluate_execution) |
 | L1 Report | `evaluation/report.py` | Aggregated report with per-category accuracy and false call rate |
 | CLI Runner | `scripts/run_benchmark.py` | Command-line entry point for running benchmarks |
 
