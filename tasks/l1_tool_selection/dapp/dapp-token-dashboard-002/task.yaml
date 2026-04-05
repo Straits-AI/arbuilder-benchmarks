@@ -1,0 +1,17 @@
+id: "dapp-token-dashboard-002"
+layer: "l1_tool_selection"
+category: "dapp"
+difficulty: "medium"
+prompt: |
+  I've deployed a Stylus ERC-20 token called "NovaCoin" (NVC) on Arbitrum Sepolia
+  at address 0x1234...abcd. I need a token dashboard dApp with:
+  - Frontend: Next.js + wagmi showing connected wallet's NVC balance, total supply,
+    a transfer form (recipient address + amount), and a transaction history table
+  - Indexer: A subgraph (The Graph) indexing Transfer events so the history loads fast
+  - Backend: NestJS API with GET /token/stats (total supply, holders count) and
+    GET /token/transfers/:address
+  Please generate all three components. The contract ABI has standard ERC-20 methods
+  plus a custom `burn(amount: U256)` function.
+expected_tools:
+  - name: "orchestrate_dapp"
+    required_args: ["prompt"]

@@ -1,0 +1,16 @@
+id: "bridge-erc20-002"
+layer: "l1_tool_selection"
+category: "bridging"
+difficulty: "medium"
+prompt: |
+  Generate TypeScript code to bridge 1000 USDC from Ethereum mainnet to Arbitrum One
+  using the Arbitrum SDK Erc20Bridger. The L1 USDC token address is
+  0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48. The script should:
+  - Approve the L1 gateway to spend USDC before depositing
+  - Call erc20Bridger.deposit() with the correct parameters
+  - Poll for the L2 deposit transaction receipt
+  - Log the L1 tx hash, L2 tx hash, and final token balance on L2
+  Destination address is the same as the sender's address.
+expected_tools:
+  - name: "generate_bridge_code"
+    required_args: ["bridge_type"]

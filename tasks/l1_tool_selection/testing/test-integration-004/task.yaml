@@ -1,0 +1,27 @@
+id: "test-integration-004"
+layer: "l1_tool_selection"
+category: "testing"
+difficulty: "hard"
+prompt: |
+  Generate integration tests for this Stylus escrow contract that exercise the full
+  deposit → release and deposit → refund flows using Foundry. The tests should:
+  - Deploy a mock ERC-20 token alongside the escrow contract
+  - Test deposit() followed by release() by the arbiter sends tokens to beneficiary
+  - Test deposit() followed by refund() after expiry returns tokens to depositor
+  - Test that a non-arbiter cannot call release()
+  - Test that refund() reverts before the expiry block
+
+  ```rust
+  #[public]
+  impl LockBox {
+      pub fn deposit(&mut self, token: Address, beneficiary: Address,
+                     amount: U256, expiry_block: u64) -> u32 { /* ... */ 0 }
+      pub fn release(&mut self, escrow_id: u32) { /* ... */ }
+      pub fn refund(&mut self, escrow_id: u32) { /* ... */ }
+  }
+  ```
+
+  Use Foundry (Solidity test files) with `vm.prank` and `vm.roll` helpers.
+expected_tools:
+  - name: "generate_tests"
+    required_args: ["contract_code"]

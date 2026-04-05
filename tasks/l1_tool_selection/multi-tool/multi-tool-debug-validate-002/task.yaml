@@ -1,0 +1,28 @@
+id: "multi-tool-debug-validate-002"
+layer: "l1_tool_selection"
+category: "multi-tool"
+difficulty: "medium"
+prompt: |
+  I have a Stylus contract with what I think is a storage mutation bug. After
+  explaining what's wrong, I want the corrected code validated too.
+
+  ```rust
+  fn distribute_rewards(&mut self, recipients: Vec<Address>, reward_per_user: U256) {
+      for addr in &recipients {
+          let current = self.reward_balances.get(*addr);
+          // mutate the copy — writes are lost!
+          let mut entry = current;
+          entry = entry + reward_per_user;
+          // never written back to storage
+      }
+  }
+  ```
+
+  First, explain why this code silently drops the reward updates and show the
+  correct pattern using StorageMap setters. Then validate the corrected version
+  I'll provide for any remaining issues.
+expected_tools:
+  - name: "ask_stylus"
+    required_args: ["question", "code_context"]
+  - name: "validate_stylus_code"
+    required_args: ["code"]

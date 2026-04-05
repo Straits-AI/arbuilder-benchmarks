@@ -1,0 +1,18 @@
+id: "multi-tool-orbit-004"
+layer: "l1_tool_selection"
+category: "multi-tool"
+difficulty: "hard"
+prompt: |
+  I want to launch an Orbit chain for a DeFi protocol and need help with two things:
+  1. Generate the Orbit chain configuration for "VaultChain" (chain ID 77777,
+     parent: Arbitrum Sepolia, rollup mode, ETH as native gas, owner 0xOWNER...ff)
+  2. I also have questions about how the sequencer inbox works and what happens
+     if my batch poster goes offline for an extended period — will transactions
+     be lost or just delayed, and is there a force-inclusion mechanism?
+
+  Please generate the config first, then answer the operational question.
+expected_tools:
+  - name: "generate_orbit_config"
+    required_args: ["prompt"]
+  - name: "ask_orbit"
+    required_args: ["question"]

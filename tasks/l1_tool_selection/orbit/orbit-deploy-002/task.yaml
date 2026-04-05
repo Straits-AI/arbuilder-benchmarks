@@ -1,0 +1,22 @@
+id: "orbit-deploy-002"
+layer: "l1_tool_selection"
+category: "orbit"
+difficulty: "hard"
+prompt: |
+  Generate deployment scripts for launching an Arbitrum Orbit rollup chain on
+  Arbitrum Sepolia. I have:
+  - Chain ID: 98765
+  - Owner address: 0xABCD...1234
+  - Validator addresses: ["0xVAL1...aaaa", "0xVAL2...bbbb"]
+  - Batch poster address: 0xBATCH...cccc
+  - Rollup version: v3.1
+
+  I need:
+  1. The TypeScript deployment script using @arbitrum/orbit-sdk that deploys
+     the rollup contracts on the parent chain
+  2. The token bridge deployment script
+  3. The resulting deployment artifacts format (JSON) showing rollup address,
+     inbox address, outbox address, sequencer inbox, bridge addresses
+expected_tools:
+  - name: "generate_orbit_deployment"
+    required_args: ["prompt"]

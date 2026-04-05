@@ -1,0 +1,15 @@
+id: "bridge-eth-001"
+layer: "l1_tool_selection"
+category: "bridging"
+difficulty: "easy"
+prompt: |
+  Generate TypeScript code to deposit 0.5 ETH from Ethereum Sepolia to Arbitrum
+  Sepolia using the Arbitrum SDK. The script should:
+  - Connect to both L1 and L2 providers using a private key from environment variables
+  - Use the Arbitrum SDK's EthBridger to initiate the deposit
+  - Wait for the L2 transaction to be included and print the L2 tx hash
+  - Handle errors and print the deposit status
+  I'm using @arbitrum/sdk v4.x and ethers.js v6.
+expected_tools:
+  - name: "generate_bridge_code"
+    required_args: ["bridge_type"]

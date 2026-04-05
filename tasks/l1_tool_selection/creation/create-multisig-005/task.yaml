@@ -1,0 +1,18 @@
+id: "create-multisig-005"
+layer: "l1_tool_selection"
+category: "creation"
+difficulty: "hard"
+prompt: |
+  Generate a Stylus multi-signature wallet contract in Rust. The wallet should:
+  - Be initialized with a list of owner addresses and a quorum threshold (e.g., 2-of-3)
+  - Allow any owner to `submit_transaction(target: Address, value: U256, data: Bytes)`
+    which creates a pending transaction with a unique ID
+  - Allow owners to `confirm_transaction(tx_id: u32)` — once quorum is reached,
+    the transaction executes automatically via a low-level call
+  - Allow submitters to `revoke_transaction(tx_id: u32)` before execution
+  - Track confirmations per transaction in a nested mapping
+  - Emit events: TransactionSubmitted, TransactionConfirmed, TransactionExecuted
+  Use Stylus SDK 0.10.x. Store owners in a StorageVec<Address>.
+expected_tools:
+  - name: "generate_stylus_code"
+    required_args: ["prompt"]

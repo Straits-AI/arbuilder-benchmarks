@@ -1,0 +1,41 @@
+id: "test-fuzz-003"
+layer: "l1_tool_selection"
+category: "testing"
+difficulty: "hard"
+prompt: |
+  Generate fuzz tests for the following Stylus vesting contract. The fuzz tests
+  should verify: (a) released amount never exceeds total_amount regardless of
+  when `release()` is called, (b) `revoke()` and subsequent `release()` together
+  never exceed total_amount, (c) release amount grows monotonically with elapsed blocks.
+
+  ```rust
+  sol_storage! {
+      pub struct VestFlow {
+          mapping(uint256 => VestSchedule) schedules;
+          uint256 schedule_count;
+          address owner;
+      }
+
+      struct VestSchedule {
+          address beneficiary;
+          uint256 total_amount;
+          uint256 released;
+          uint64 start_block;
+          uint64 cliff_blocks;
+          uint64 vesting_blocks;
+          bool revoked;
+      }
+  }
+
+  #[public]
+  impl VestFlow {
+      pub fn release(&mut self, schedule_id: U256) { /* ... */ }
+      pub fn revoke(&mut self, schedule_id: U256) { /* ... */ }
+      pub fn vested_amount(&self, schedule_id: U256, current_block: u64) -> U256 { /* ... */ }
+  }
+  ```
+
+  Use Rust's built-in proptest or arbitrary crate for fuzz inputs.
+expected_tools:
+  - name: "generate_tests"
+    required_args: ["contract_code"]

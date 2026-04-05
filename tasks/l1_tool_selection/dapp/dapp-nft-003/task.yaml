@@ -1,0 +1,16 @@
+id: "dapp-nft-003"
+layer: "l1_tool_selection"
+category: "dapp"
+difficulty: "medium"
+prompt: |
+  Generate a full-stack NFT minting dApp for my Stylus ERC-721 "GlitchCats" collection:
+  - Stylus contract: mint() costs 0.01 ETH per NFT, max 5000 supply, stores on-chain
+    metadata URI, only owner can set base URI
+  - Next.js frontend: shows total minted / max supply, a Mint button that sends
+    0.01 ETH, displays the user's owned NFTs as a grid of images loaded from the URI
+  - NestJS backend: GET /nft/metadata/:tokenId proxies the metadata JSON, POST /nft/
+    records mint events from on-chain logs
+  Use wagmi/viem for wallet integration on the frontend.
+expected_tools:
+  - name: "orchestrate_dapp"
+    required_args: ["prompt"]

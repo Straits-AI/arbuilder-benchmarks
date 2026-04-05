@@ -1,0 +1,34 @@
+id: "test-erc20-001"
+layer: "l1_tool_selection"
+category: "testing"
+difficulty: "easy"
+prompt: |
+  Generate tests for the following Stylus ERC-20 contract. Cover the happy path for
+  transfer, approve, and transferFrom, and include at least one negative test each
+  (transfer with insufficient balance, transferFrom without allowance):
+
+  ```rust
+  sol_storage! {
+      pub struct DriftToken {
+          mapping(address => uint256) balances;
+          mapping(address => mapping(address => uint256)) allowances;
+          uint256 total_supply;
+      }
+  }
+
+  #[public]
+  impl DriftToken {
+      pub fn transfer(&mut self, to: Address, amount: U256) -> bool { /* ... */ true }
+      pub fn approve(&mut self, spender: Address, amount: U256) -> bool { /* ... */ true }
+      pub fn transfer_from(&mut self, from: Address, to: Address, amount: U256) -> bool { /* ... */ true }
+      pub fn balance_of(&self, owner: Address) -> U256 { self.balances.get(owner) }
+      pub fn allowance(&self, owner: Address, spender: Address) -> U256 {
+          self.allowances.get(owner).get(spender)
+      }
+  }
+  ```
+
+  Use the native Rust test framework (`#[cfg(test)]`) with the Stylus test utilities.
+expected_tools:
+  - name: "generate_tests"
+    required_args: ["contract_code"]

@@ -1,0 +1,11 @@
+id: "no-tool-concept-004"
+layer: "l1_tool_selection"
+category: "no-tool"
+difficulty: "easy"
+prompt: |
+  I'm evaluating whether to build my protocol on Arbitrum One directly versus
+  deploying my own Orbit chain. What are the main factors to consider — things like
+  transaction throughput, custom gas tokens, governance, sequencer control, and
+  the operational overhead of running my own chain? When does it make sense to
+  go with Orbit versus staying on Arbitrum One?
+expected_tools: []

@@ -1,0 +1,20 @@
+id: "orbit-validator-003"
+layer: "l1_tool_selection"
+category: "orbit"
+difficulty: "medium"
+prompt: |
+  My Orbit chain is live but I need to add a new validator and remove an old one.
+  The chain details are:
+  - Rollup contract address: 0xROLLUP...5678
+  - Parent chain: Arbitrum Sepolia
+  - New validator to add: 0xNEW...aaaa
+  - Validator to remove: 0xOLD...bbbb
+
+  Generate the TypeScript scripts using @arbitrum/orbit-sdk to:
+  1. List current validators on the rollup
+  2. Add 0xNEW...aaaa as a validator (setIsValidator call)
+  3. Remove 0xOLD...bbbb from the validator set
+  Also explain what permissions the caller needs (rollup owner vs. upgrade executor).
+expected_tools:
+  - name: "generate_validator_setup"
+    required_args: ["prompt"]

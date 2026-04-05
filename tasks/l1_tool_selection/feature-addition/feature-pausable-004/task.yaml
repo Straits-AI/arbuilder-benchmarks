@@ -1,0 +1,36 @@
+id: "feature-pausable-004"
+layer: "l1_tool_selection"
+category: "feature-addition"
+difficulty: "easy"
+prompt: |
+  Add a pausable mechanism to my Stylus token contract. When paused, all transfers
+  should revert. The existing contract is:
+
+  ```rust
+  sol_storage! {
+      pub struct NovaCoin {
+          mapping(address => uint256) balances;
+          address owner;
+          uint256 total_supply;
+      }
+  }
+
+  #[public]
+  impl NovaCoin {
+      pub fn transfer(&mut self, to: Address, amount: U256) -> bool {
+          let from = self.vm().msg_sender();
+          let from_bal = self.balances.get(from);
+          assert!(from_bal >= amount, "insufficient balance");
+          self.balances.setter(from).set(from_bal - amount);
+          self.balances.setter(to).set(self.balances.get(to) + amount);
+          true
+      }
+  }
+  ```
+
+  Add a `paused: StorageBool` to `sol_storage!`, a `pause()` / `unpause()` function
+  restricted to owner, and a `when_not_paused` guard that reverts with a custom
+  `ContractPaused` error when the contract is paused.
+expected_tools:
+  - name: "ask_stylus"
+    required_args: ["question", "code_context"]

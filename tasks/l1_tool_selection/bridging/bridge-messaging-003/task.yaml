@@ -1,0 +1,17 @@
+id: "bridge-messaging-003"
+layer: "l1_tool_selection"
+category: "bridging"
+difficulty: "hard"
+prompt: |
+  I need TypeScript code to send a cross-chain message from L1 (Ethereum Sepolia)
+  to L2 (Arbitrum Sepolia) using a retryable ticket. The message should call a
+  function `processPayload(bytes32 orderId, uint256 amount)` on my L2 contract at
+  0xBEEF...1234. Generate code that:
+  - Estimates the gas needed for the L2 execution using getEstimatesForMessage
+  - Creates the retryable ticket via Inbox.createRetryableTicket()
+  - Monitors the retryable ticket status until it succeeds or expires
+  - Shows how to manually redeem a failed retryable ticket
+  Include the L2 contract interface definition needed on the L1 side.
+expected_tools:
+  - name: "generate_messaging_code"
+    required_args: ["message_type"]

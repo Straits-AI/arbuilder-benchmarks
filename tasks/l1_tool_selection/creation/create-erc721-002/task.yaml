@@ -1,0 +1,16 @@
+id: "create-erc721-002"
+layer: "l1_tool_selection"
+category: "creation"
+difficulty: "medium"
+prompt: |
+  Generate a Stylus ERC-721 NFT contract in Rust called "GlitchCats". Requirements:
+  - Sequential token IDs starting at 1, capped at 5,000
+  - A `mint(to: Address) -> u64` function that returns the new token ID
+  - Token URI stored per-token in a StorageMap<u64, StorageString>
+  - A `set_token_uri(token_id: u64, uri: String)` restricted to contract owner
+  - Standard ERC-721 ownership, approval, and transfer mechanics
+  - Owner stored in sol_storage!
+  Use stylus-sdk 0.10.x and include the #[public] macro on the impl block.
+expected_tools:
+  - name: "generate_stylus_code"
+    required_args: ["prompt"]

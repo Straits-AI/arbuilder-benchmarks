@@ -1,0 +1,42 @@
+id: "test-edge-cases-002"
+layer: "l1_tool_selection"
+category: "testing"
+difficulty: "medium"
+prompt: |
+  Generate edge-case tests for this Stylus counter contract. I need tests for:
+  - Decrement reverts when count is 0 (underflow guard)
+  - Only owner can call reset(); non-owner gets Unauthorized revert
+  - Increment followed by reset returns to 0
+  - Increment wraps correctly at U256::MAX (or the contract reverts)
+
+  ```rust
+  sol_storage! {
+      pub struct TallyKeeper {
+          uint256 count;
+          address owner;
+      }
+  }
+
+  sol! {
+      error CountUnderflow();
+      error Unauthorized();
+  }
+
+  #[public]
+  impl TallyKeeper {
+      pub fn increment(&mut self) { self.count.set(self.count.get() + U256::from(1)); }
+      pub fn decrement(&mut self) {
+          let c = self.count.get();
+          if c.is_zero() { return Err(CountUnderflow {}.into()); }
+          self.count.set(c - U256::from(1));
+      }
+      pub fn reset(&mut self) {
+          if self.vm().msg_sender() != self.owner.get() { return Err(Unauthorized {}.into()); }
+          self.count.set(U256::ZERO);
+      }
+      pub fn get_count(&self) -> U256 { self.count.get() }
+  }
+  ```
+expected_tools:
+  - name: "generate_tests"
+    required_args: ["contract_code"]

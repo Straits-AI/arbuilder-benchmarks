@@ -1,0 +1,19 @@
+id: "create-staking-004"
+layer: "l1_tool_selection"
+category: "creation"
+difficulty: "hard"
+prompt: |
+  Generate a Stylus staking contract in Rust. Users stake an ERC-20 token and earn
+  rewards proportional to their share of the pool. Requirements:
+  - `stake(amount: U256)` — pulls tokens from caller via transferFrom, records
+    staked amount and entry timestamp per user
+  - `unstake(amount: U256)` — returns principal plus accrued rewards
+  - `claim_rewards()` — sends only the accrued rewards without unstaking
+  - Reward rate: 10 reward-tokens per block per 1000 staked tokens (fixed-point math)
+  - Separate reward token address configurable at deployment
+  - sol_storage! with per-user StakeInfo (amount: U256, reward_debt: U256, last_block: U64)
+  - Cross-contract calls to ERC-20 token for transferFrom/transfer
+  Target Stylus SDK 0.10.x.
+expected_tools:
+  - name: "generate_stylus_code"
+    required_args: ["prompt"]

@@ -1,0 +1,32 @@
+id: "debug-nostd-007"
+layer: "l1_tool_selection"
+category: "debugging"
+difficulty: "medium"
+prompt: |
+  My Stylus contract is `#![no_std]` but I'm getting a compile error when I try to
+  return or store a `String`:
+
+  ```
+  error[E0412]: cannot find type `String` in this scope
+    --> src/lib.rs:45:32
+     |
+  45 |     fn get_symbol(&self) -> String {
+     |                             ^^^^^^ not found in this scope
+     |
+  help: consider importing one of these items:
+     |
+  45 | use alloc::string::String;
+  ```
+
+  My `lib.rs` starts with:
+  ```rust
+  #![no_std]
+  extern crate alloc;
+  use stylus_sdk::prelude::*;
+  ```
+
+  Is this an expected issue in no_std Stylus contracts? What other `alloc` types
+  commonly need explicit imports?
+expected_tools:
+  - name: "ask_stylus"
+    required_args: ["question", "code_context"]

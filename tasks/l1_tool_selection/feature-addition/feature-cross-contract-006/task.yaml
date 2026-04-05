@@ -1,0 +1,23 @@
+id: "feature-cross-contract-006"
+layer: "l1_tool_selection"
+category: "feature-addition"
+difficulty: "hard"
+prompt: |
+  I want to add a `zap_stake` function to my Stylus staking contract. The function
+  should swap ETH for the staking token via a Uniswap V3-style router call and
+  then immediately stake the received tokens. The router interface I need to call is:
+
+  ```
+  function exactInputSingle(ExactInputSingleParams calldata params) external payable returns (uint256 amountOut);
+  ```
+
+  My current staking contract stores the staking token address and handles
+  `stake(amount: U256)` via ERC-20 transferFrom. How do I:
+  1. Define the Uniswap router interface in Stylus using the `sol!` macro
+  2. Call it with ETH value attached using `Call::new_in(self).value(msg_value)`
+  3. Then call `stake()` internally with the returned amountOut
+
+  Show the full cross-contract call pattern including error handling.
+expected_tools:
+  - name: "ask_stylus"
+    required_args: ["question", "code_context"]

@@ -1,0 +1,33 @@
+id: "debug-storage-001"
+layer: "l1_tool_selection"
+category: "debugging"
+difficulty: "medium"
+prompt: |
+  My Stylus ERC-20 transfer function isn't updating balances correctly. The transaction
+  succeeds but both balances remain unchanged after a transfer. Here's the relevant code:
+
+  ```rust
+  fn transfer(&mut self, recipient: Address, amount: U256) -> bool {
+      let sender = self.vm().msg_sender();
+      let sender_bal = self.balances.get(sender);
+      let recip_bal = self.balances.get(recipient);
+
+      if sender_bal < amount {
+          return false;
+      }
+
+      let new_sender = sender_bal - amount;
+      let new_recip = recip_bal + amount;
+
+      // Write back updated values
+      self.balances.setter(sender).set(new_sender);
+      self.balances.setter(recipient).set(new_recip);
+      true
+  }
+  ```
+
+  The symptom is that balances never change despite `transfer` returning `true`.
+  What's wrong here?
+expected_tools:
+  - name: "ask_stylus"
+    required_args: ["question", "code_context"]

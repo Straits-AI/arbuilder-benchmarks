@@ -1,0 +1,25 @@
+id: "feature-oracle-003"
+layer: "l1_tool_selection"
+category: "feature-addition"
+difficulty: "hard"
+prompt: |
+  I have a Stylus lending contract that currently uses a hardcoded ETH price of
+  $2000 for collateral calculations. I want to integrate a Chainlink ETH/USD
+  price feed so the collateral ratio is based on the live price. The existing
+  price usage looks like:
+
+  ```rust
+  const ETH_PRICE_USD: u128 = 2000_000_000; // 8 decimals
+
+  fn check_collateral(&self, eth_amount: U256, usd_debt: U256) -> bool {
+      let collateral_value = eth_amount * U256::from(ETH_PRICE_USD) / U256::from(1e8 as u64);
+      collateral_value * U256::from(150) / U256::from(100) >= usd_debt
+  }
+  ```
+
+  How do I replace the hardcoded constant with a Chainlink AggregatorV3Interface
+  cross-contract call in Stylus? Please show the interface definition, the
+  `get_latest_price()` helper, and the updated collateral check.
+expected_tools:
+  - name: "ask_stylus"
+    required_args: ["question", "code_context"]

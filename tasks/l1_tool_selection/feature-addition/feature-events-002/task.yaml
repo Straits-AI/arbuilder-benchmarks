@@ -1,0 +1,42 @@
+id: "feature-events-002"
+layer: "l1_tool_selection"
+category: "feature-addition"
+difficulty: "easy"
+prompt: |
+  I have a Stylus staking contract that mutates state correctly but emits no events.
+  I need to add Staked and Withdrawn events. The current contract looks like:
+
+  ```rust
+  use stylus_sdk::prelude::*;
+  use alloy_primitives::{Address, U256};
+
+  sol_storage! {
+      pub struct SimpleStake {
+          mapping(address => uint256) stakes;
+          uint256 total_staked;
+      }
+  }
+
+  #[public]
+  impl SimpleStake {
+      pub fn stake(&mut self, amount: U256) {
+          let caller = self.vm().msg_sender();
+          self.stakes.setter(caller).set(self.stakes.get(caller) + amount);
+          self.total_staked.set(self.total_staked.get() + amount);
+      }
+
+      pub fn withdraw(&mut self, amount: U256) {
+          let caller = self.vm().msg_sender();
+          let bal = self.stakes.get(caller);
+          self.stakes.setter(caller).set(bal - amount);
+          self.total_staked.set(self.total_staked.get() - amount);
+      }
+  }
+  ```
+
+  Add `Staked(address indexed user, uint256 amount)` and
+  `Withdrawn(address indexed user, uint256 amount)` events using the `sol!` macro
+  and emit them in the respective functions.
+expected_tools:
+  - name: "ask_stylus"
+    required_args: ["question", "code_context"]

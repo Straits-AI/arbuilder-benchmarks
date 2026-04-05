@@ -1,0 +1,15 @@
+id: "create-erc20-001"
+layer: "l1_tool_selection"
+category: "creation"
+difficulty: "easy"
+prompt: |
+  Generate a Stylus ERC-20 token contract in Rust called "PixelCoin" with ticker "PXL"
+  and 18 decimals. It should have:
+  - A fixed total supply of 1,000,000 PXL minted to the deployer on construction
+  - Standard transfer, approve, and transferFrom functions
+  - An allowance mapping and balances mapping in sol_storage!
+  - Proper emit of Transfer and Approval events
+  Target Stylus SDK 0.10.x.
+expected_tools:
+  - name: "generate_stylus_code"
+    required_args: ["prompt"]

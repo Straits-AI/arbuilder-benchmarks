@@ -1,0 +1,18 @@
+id: "create-voting-003"
+layer: "l1_tool_selection"
+category: "creation"
+difficulty: "medium"
+prompt: |
+  Create a Stylus on-chain voting contract in Rust. The contract should support:
+  - A `create_proposal(description: String) -> u32` function that stores a proposal
+    with a description, vote-for count, vote-against count, and a deadline block number
+  - A `cast_vote(proposal_id: u32, support: bool)` function that records one vote
+    per address (reject double-voting)
+  - A `finalize(proposal_id: u32) -> bool` function that returns true if for-votes
+    exceed against-votes after the deadline
+  - Proposal data stored in sol_storage! using a mapping from u32 to a nested struct
+  - Events emitted for ProposalCreated and VoteCast
+  Use Stylus SDK 0.10.x.
+expected_tools:
+  - name: "generate_stylus_code"
+    required_args: ["prompt"]

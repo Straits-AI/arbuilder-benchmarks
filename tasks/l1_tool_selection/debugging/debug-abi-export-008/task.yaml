@@ -1,0 +1,30 @@
+id: "debug-abi-export-008"
+layer: "l1_tool_selection"
+category: "debugging"
+difficulty: "hard"
+prompt: |
+  I have two public functions in my Stylus contract whose selectors are colliding.
+  I named one `_transfer` (with a leading underscore) thinking it would be treated
+  as internal, but it still appears in the ABI and now clashes with the public
+  `transfer` function selector:
+
+  ```rust
+  #[public]
+  impl MyToken {
+      pub fn transfer(&mut self, to: Address, amount: U256) -> bool {
+          self._transfer(self.vm().msg_sender(), to, amount)
+      }
+
+      pub fn _transfer(&mut self, from: Address, to: Address, amount: U256) -> bool {
+          // core transfer logic
+          true
+      }
+  }
+  ```
+
+  The `cargo stylus export-abi` output shows both functions with identical 4-byte
+  selectors. Why is this happening? How do I make `_transfer` truly internal
+  (not exported) in Stylus?
+expected_tools:
+  - name: "ask_stylus"
+    required_args: ["question", "code_context"]

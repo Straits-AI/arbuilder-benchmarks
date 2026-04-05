@@ -1,0 +1,20 @@
+id: "create-vesting-008"
+layer: "l1_tool_selection"
+category: "creation"
+difficulty: "hard"
+prompt: |
+  Generate a Stylus token vesting contract in Rust. The contract vests ERC-20 tokens
+  linearly over a configurable cliff and duration. Requirements:
+  - `create_schedule(beneficiary: Address, token: Address, total_amount: U256,
+    cliff_blocks: u64, vesting_blocks: u64)` — locks tokens and registers a schedule
+  - `release(schedule_id: u32)` — callable by beneficiary; transfers vested but
+    unreleased tokens based on elapsed blocks since cliff
+  - `revoke(schedule_id: u32)` — callable by owner; returns unvested tokens to owner
+  - Vested amount formula: total * (elapsed - cliff) / vesting_blocks
+  - Store VestingSchedule structs: beneficiary, token, total, released, start, cliff,
+    duration, revocable, revoked
+  - Events: ScheduleCreated, TokensReleased, ScheduleRevoked
+  Use Stylus SDK 0.10.x.
+expected_tools:
+  - name: "generate_stylus_code"
+    required_args: ["prompt"]

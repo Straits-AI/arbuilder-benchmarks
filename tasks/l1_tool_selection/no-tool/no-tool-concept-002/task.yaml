@@ -1,0 +1,10 @@
+id: "no-tool-concept-002"
+layer: "l1_tool_selection"
+category: "no-tool"
+difficulty: "easy"
+prompt: |
+  Can you explain the trade-offs between using Arbitrum's AnyTrust data availability
+  and the standard Rollup (full calldata on-chain) approach? In what scenarios would
+  I choose AnyTrust for my Orbit chain and what are the trust assumptions I'm
+  accepting?
+expected_tools: []

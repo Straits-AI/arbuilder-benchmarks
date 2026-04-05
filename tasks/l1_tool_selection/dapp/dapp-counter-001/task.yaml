@@ -1,0 +1,17 @@
+id: "dapp-counter-001"
+layer: "l1_tool_selection"
+category: "dapp"
+difficulty: "easy"
+prompt: |
+  Build a full-stack dApp for a Stylus counter contract deployed on Arbitrum Sepolia.
+  I need:
+  - A Stylus Rust contract with increment(), decrement(), reset() (owner-only), and
+    get_count() functions
+  - A Next.js frontend with wagmi that shows the current count and has three buttons:
+    Increment, Decrement, Reset
+  - The UI should update the count after each transaction confirmation
+  - A NestJS backend that caches the latest count and exposes GET /count
+  Keep the scope minimal — this is a demo app.
+expected_tools:
+  - name: "orchestrate_dapp"
+    required_args: ["prompt"]

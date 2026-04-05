@@ -1,0 +1,35 @@
+id: "feature-access-control-001"
+layer: "l1_tool_selection"
+category: "feature-addition"
+difficulty: "medium"
+prompt: |
+  I have an existing Stylus ERC-20 contract and I want to add role-based access
+  control so that only addresses with a MINTER_ROLE can call `mint()`. Here's
+  the current contract skeleton:
+
+  ```rust
+  sol_storage! {
+      pub struct RewardToken {
+          mapping(address => uint256) balances;
+          mapping(address => mapping(address => uint256)) allowances;
+          uint256 total_supply;
+          address owner;
+      }
+  }
+
+  #[public]
+  impl RewardToken {
+      pub fn mint(&mut self, to: Address, amount: U256) {
+          // currently no access control
+          self.total_supply.set(self.total_supply.get() + amount);
+          self.balances.setter(to).set(self.balances.get(to) + amount);
+      }
+  }
+  ```
+
+  How do I add a roles mapping (`mapping(bytes32 => mapping(address => bool))`)
+  and a `grant_role` / `has_role` / `revoke_role` pattern in Stylus? Please show
+  the updated sol_storage! and the guard code for `mint`.
+expected_tools:
+  - name: "ask_stylus"
+    required_args: ["question", "code_context"]

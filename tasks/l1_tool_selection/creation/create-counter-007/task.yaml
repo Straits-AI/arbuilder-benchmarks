@@ -1,0 +1,15 @@
+id: "create-counter-007"
+layer: "l1_tool_selection"
+category: "creation"
+difficulty: "easy"
+prompt: |
+  Generate a minimal Stylus counter contract in Rust as a learning example. It should:
+  - Store a single `count: StorageU256` in sol_storage!
+  - Expose `increment()`, `decrement()` (revert on underflow), and `reset()` functions
+  - Expose a `get_count() -> U256` view function
+  - Decrement should revert with a custom error `CountUnderflow` if count is zero
+  - Only the deployer (owner stored in sol_storage!) can call `reset()`
+  Use Stylus SDK 0.10.x and #[public] on the impl block.
+expected_tools:
+  - name: "generate_stylus_code"
+    required_args: ["prompt"]

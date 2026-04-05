@@ -1,0 +1,19 @@
+id: "orbit-config-001"
+layer: "l1_tool_selection"
+category: "orbit"
+difficulty: "medium"
+prompt: |
+  Generate the configuration files for a new Arbitrum Orbit chain called "NexusChain"
+  with the following parameters:
+  - Chain ID: 54321
+  - Parent chain: Arbitrum Sepolia
+  - Data availability: Rollup (not AnyTrust)
+  - Native gas token: ETH (no custom token)
+  - Owner address: 0xOwner...1234
+  - Block time target: 250ms
+  - Maximum block size: 1MB
+  What files are produced (orbit-config.json, nodeConfig.json, etc.) and what are
+  the key fields I should review before deploying?
+expected_tools:
+  - name: "generate_orbit_config"
+    required_args: ["prompt"]

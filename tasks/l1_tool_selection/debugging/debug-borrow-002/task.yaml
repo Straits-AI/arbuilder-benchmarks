@@ -1,0 +1,32 @@
+id: "debug-borrow-002"
+layer: "l1_tool_selection"
+category: "debugging"
+difficulty: "hard"
+prompt: |
+  I'm getting a Rust borrow checker error in my Stylus contract and I can't figure out
+  how to restructure the code. The error is:
+
+  ```
+  error[E0502]: cannot borrow `*self` as immutable because it is also borrowed as mutable
+    --> src/lib.rs:34:42
+     |
+  34 |         self.approvals.setter(owner).insert(self.vm().msg_sender(), amount);
+     |         --------------------------------^^^^^^^^^^^^^^^^^^^^^^^^^-----------
+     |         |                              |
+     |         mutable borrow occurs here     immutable borrow occurs here
+  ```
+
+  My code:
+  ```rust
+  fn approve(&mut self, spender: Address, amount: U256) -> bool {
+      let owner = self.vm().msg_sender();
+      self.approvals.setter(owner).insert(spender, amount);
+      true
+  }
+  ```
+
+  Why is `self.vm().msg_sender()` causing a borrow conflict with `self.approvals.setter()`?
+  How do I fix this pattern?
+expected_tools:
+  - name: "ask_stylus"
+    required_args: ["question", "code_context"]

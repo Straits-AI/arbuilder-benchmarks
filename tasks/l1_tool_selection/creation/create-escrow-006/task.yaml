@@ -1,0 +1,20 @@
+id: "create-escrow-006"
+layer: "l1_tool_selection"
+category: "creation"
+difficulty: "medium"
+prompt: |
+  Create a Stylus escrow contract in Rust that supports ERC-20 token deposits. The
+  contract should implement:
+  - `deposit(token: Address, amount: U256)` — locks tokens from the caller (depositor)
+    in the escrow, recording a unique escrow ID
+  - `release(escrow_id: u32)` — callable only by a designated arbiter address; sends
+    the tokens to the beneficiary
+  - `refund(escrow_id: u32)` — callable by arbiter or depositor after a timeout block;
+    returns tokens to depositor
+  - Each escrow stores: depositor, beneficiary, arbiter, token address, amount, status
+    (Pending/Released/Refunded), expiry block
+  - EscrowCreated, Released, Refunded events
+  Use Stylus SDK 0.10.x. Arbiter address is set at contract deployment.
+expected_tools:
+  - name: "generate_stylus_code"
+    required_args: ["prompt"]

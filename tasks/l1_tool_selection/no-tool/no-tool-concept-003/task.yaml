@@ -1,0 +1,10 @@
+id: "no-tool-concept-003"
+layer: "l1_tool_selection"
+category: "no-tool"
+difficulty: "easy"
+prompt: |
+  What gas savings can I realistically expect when rewriting a computation-heavy
+  Solidity contract in Stylus (Rust/WASM)? Are there specific types of operations
+  — like cryptographic hashing, large array processing, or math-intensive DeFi
+  logic — where Stylus is significantly more efficient than the EVM?
+expected_tools: []

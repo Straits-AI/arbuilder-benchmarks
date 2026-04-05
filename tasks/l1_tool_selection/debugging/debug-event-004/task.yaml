@@ -1,0 +1,29 @@
+id: "debug-event-004"
+layer: "l1_tool_selection"
+category: "debugging"
+difficulty: "medium"
+prompt: |
+  My Stylus contract compiles fine but when I call `transfer()`, no `Transfer` event
+  appears in the transaction logs. I defined the event using `sol!` like this:
+
+  ```rust
+  sol! {
+      event Transfer(address indexed from, address indexed to, uint256 value);
+  }
+
+  fn transfer_internal(&mut self, from: Address, to: Address, amount: U256) {
+      // ... balance update logic ...
+      let event = Transfer { from, to, value: amount };
+      self.emit(event);
+  }
+  ```
+
+  The compile-time error I actually see when I try to use `SolError` elsewhere is:
+  ```
+  error[E0433]: failed to resolve: use of undeclared crate or module `alloy_sol_types`
+  ```
+
+  Could these be related? What imports are needed to use `sol!` macros in Stylus?
+expected_tools:
+  - name: "ask_stylus"
+    required_args: ["question", "code_context"]

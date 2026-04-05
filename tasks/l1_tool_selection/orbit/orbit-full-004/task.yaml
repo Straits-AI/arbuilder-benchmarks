@@ -1,0 +1,21 @@
+id: "orbit-full-004"
+layer: "l1_tool_selection"
+category: "orbit"
+difficulty: "hard"
+prompt: |
+  Set up a complete Arbitrum Orbit chain from scratch for a gaming application.
+  Requirements:
+  - Chain name: "ArcadeChain", chain ID: 13370
+  - Parent chain: Arbitrum Sepolia
+  - AnyTrust data availability (for low-cost gaming transactions)
+  - Custom native gas token: $ARCADE ERC-20 at 0xARCADE...token
+  - 3 validators: 0xV1...aa, 0xV2...bb, 0xV3...cc
+  - 1 batch poster: 0xBP1...dd
+  - Owner / upgrade executor: 0xOWNER...ee
+
+  Orchestrate the full setup: generate chain config, deploy rollup contracts and
+  token bridge, configure validators and batch poster, and provide the node
+  configuration YAML for running the Nitro node.
+expected_tools:
+  - name: "orchestrate_orbit"
+    required_args: ["prompt"]

@@ -1,0 +1,13 @@
+id: "bridge-qa-004"
+layer: "l1_tool_selection"
+category: "bridging"
+difficulty: "easy"
+prompt: |
+  What is the difference between Arbitrum's fast withdrawal path and the canonical
+  7-day challenge window withdrawal? When should I use a third-party liquidity
+  provider for faster withdrawals versus waiting for the standard L2-to-L1 message
+  to be confirmed through the outbox? Does the Arbitrum SDK provide helpers for
+  both paths, and if so, which classes/methods are involved?
+expected_tools:
+  - name: "ask_bridging"
+    required_args: ["question"]

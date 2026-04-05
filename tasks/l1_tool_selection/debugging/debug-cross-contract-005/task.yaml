@@ -1,0 +1,32 @@
+id: "debug-cross-contract-005"
+layer: "l1_tool_selection"
+category: "debugging"
+difficulty: "hard"
+prompt: |
+  My cross-contract call to an ERC-20 token is reverting on-chain but I don't get
+  a useful error message. Here's how I'm calling an external token contract:
+
+  ```rust
+  use stylus_sdk::call::Call;
+
+  interface! {
+      #[derive(Debug)]
+      interface IERC20 {
+          function transferFrom(address from, address to, uint256 amount) external returns (bool);
+      }
+  }
+
+  fn pull_tokens(&mut self, token: Address, from: Address, amount: U256) {
+      let erc20 = IERC20::new(token);
+      let config = Call::new_in(self);
+      let ok = erc20.transfer_from(config, from, self.vm().contract_address(), amount)
+          .expect("transferFrom failed");
+      assert!(ok, "transferFrom returned false");
+  }
+  ```
+
+  The call fails with `execution reverted` but no data. What are the common reasons
+  a cross-contract call reverts silently in Stylus, and how do I debug the ABI encoding?
+expected_tools:
+  - name: "ask_stylus"
+    required_args: ["question", "code_context"]

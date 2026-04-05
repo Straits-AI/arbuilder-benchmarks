@@ -1,0 +1,22 @@
+id: "debug-import-006"
+layer: "l1_tool_selection"
+category: "debugging"
+difficulty: "easy"
+prompt: |
+  I'm trying to use `sol!` and `SolError` in my Stylus contract but I keep getting
+  unresolved import errors:
+
+  ```
+  error[E0432]: unresolved import `alloy_sol_types`
+    --> src/lib.rs:3:5
+     |
+  3  | use alloy_sol_types::{sol, SolError};
+     |     ^^^^^^^^^^^^^^^ use of undeclared crate or module `alloy_sol_types`
+  ```
+
+  My Cargo.toml already has `stylus-sdk = "0.10.0"`. I thought `sol!` was re-exported
+  from the SDK. Do I need to add `alloy-sol-types` as a separate dependency, or is
+  there a different import path I should use?
+expected_tools:
+  - name: "ask_stylus"
+    required_args: ["question"]

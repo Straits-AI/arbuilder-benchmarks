@@ -1,0 +1,20 @@
+id: "multi-tool-create-validate-test-001"
+layer: "l1_tool_selection"
+category: "multi-tool"
+difficulty: "hard"
+prompt: |
+  I need to build a Stylus ERC-20 token called "FrostToken" (FRST) with a capped
+  supply of 10 million, a mint function restricted to the owner, and a burn function
+  any holder can call. Once generated:
+  1. Validate the generated code for common Stylus pitfalls and SDK compatibility
+  2. Generate a full test suite covering mint (owner and non-owner), burn (sufficient
+     and insufficient balance), and transfer edge cases
+
+  Please generate the contract code first, validate it, then produce the tests.
+expected_tools:
+  - name: "generate_stylus_code"
+    required_args: ["prompt"]
+  - name: "validate_stylus_code"
+    required_args: ["code"]
+  - name: "generate_tests"
+    required_args: ["contract_code"]

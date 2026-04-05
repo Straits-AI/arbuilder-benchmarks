@@ -1,0 +1,30 @@
+id: "feature-getter-005"
+layer: "l1_tool_selection"
+category: "feature-addition"
+difficulty: "easy"
+prompt: |
+  My Stylus contract stores a `uint8` field in sol_storage! but I'm having trouble
+  reading it correctly. The storage definition and getter are:
+
+  ```rust
+  sol_storage! {
+      pub struct TokenConfig {
+          uint8 decimals;
+          address owner;
+      }
+  }
+
+  #[public]
+  impl TokenConfig {
+      pub fn get_decimals(&self) -> u8 {
+          self.decimals.get()  // compile error here
+      }
+  }
+  ```
+
+  The compiler says the return type of `.get()` on a `uint8` storage field is
+  `Uint<8, 1>`, not `u8`. How does `uint8` in `sol_storage!` map to Rust types,
+  and what's the correct way to add a getter that returns a plain `u8`?
+expected_tools:
+  - name: "ask_stylus"
+    required_args: ["question", "code_context"]

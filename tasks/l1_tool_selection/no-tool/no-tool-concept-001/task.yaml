@@ -1,0 +1,10 @@
+id: "no-tool-concept-001"
+layer: "l1_tool_selection"
+category: "no-tool"
+difficulty: "easy"
+prompt: |
+  What is Arbitrum Stylus and how does it differ from Arbitrum One's standard EVM
+  execution? I understand Stylus lets you write smart contracts in Rust, but what
+  is the underlying virtual machine and how does the WASM execution layer co-exist
+  with the EVM on the same chain?
+expected_tools: []

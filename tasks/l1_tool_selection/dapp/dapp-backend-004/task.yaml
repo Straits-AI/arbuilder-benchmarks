@@ -1,0 +1,20 @@
+id: "dapp-backend-004"
+layer: "l1_tool_selection"
+category: "dapp"
+difficulty: "medium"
+prompt: |
+  Generate only the backend for a staking dApp. My Stylus staking contract is
+  already deployed at 0xDEAD...BEEF on Arbitrum Sepolia. I need a NestJS backend
+  that:
+  - Subscribes to Staked and Withdrawn events via WebSocket provider (ethers.js)
+    and persists them to a PostgreSQL database
+  - Exposes REST endpoints:
+    GET /staking/positions/:address — returns current staked amount from on-chain
+    GET /staking/history/:address — returns past Staked/Withdrawn events from DB
+    GET /staking/stats — returns total staked, APY estimate, unique stakers count
+  - Uses the nestjs_stylus template and includes a StakingModule, StakingService,
+    and StakingController
+  Include TypeORM entity definitions for the event records.
+expected_tools:
+  - name: "generate_backend"
+    required_args: ["prompt"]

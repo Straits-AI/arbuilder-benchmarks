@@ -1,0 +1,19 @@
+id: "multi-tool-dapp-003"
+layer: "l1_tool_selection"
+category: "multi-tool"
+difficulty: "hard"
+prompt: |
+  Build a decentralized prediction market dApp on Arbitrum Sepolia:
+  1. Generate the Stylus Rust contract: users can create markets (yes/no questions
+     with a resolution deadline), place bets in ETH on yes or no, and the owner
+     resolves the market paying out winners proportionally
+  2. Generate the full-stack dApp (Next.js frontend + NestJS backend + subgraph indexer)
+     that shows open markets, allows betting via wagmi, and displays resolved results
+
+  Handle the contract generation first, then generate the dApp components that
+  integrate with the contract ABI.
+expected_tools:
+  - name: "generate_stylus_code"
+    required_args: ["prompt"]
+  - name: "orchestrate_dapp"
+    required_args: ["prompt"]
