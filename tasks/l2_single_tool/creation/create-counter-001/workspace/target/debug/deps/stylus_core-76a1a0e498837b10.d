@@ -1,0 +1,12 @@
+/workspace/target/debug/deps/stylus_core-76a1a0e498837b10.d: /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stylus-core-0.10.2/src/lib.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stylus-core-0.10.2/src/calls/mod.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stylus-core-0.10.2/src/calls/errors.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stylus-core-0.10.2/src/host.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stylus-core-0.10.2/src/sol.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stylus-core-0.10.2/src/storage.rs
+
+/workspace/target/debug/deps/libstylus_core-76a1a0e498837b10.rlib: /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stylus-core-0.10.2/src/lib.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stylus-core-0.10.2/src/calls/mod.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stylus-core-0.10.2/src/calls/errors.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stylus-core-0.10.2/src/host.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stylus-core-0.10.2/src/sol.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stylus-core-0.10.2/src/storage.rs
+
+/workspace/target/debug/deps/libstylus_core-76a1a0e498837b10.rmeta: /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stylus-core-0.10.2/src/lib.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stylus-core-0.10.2/src/calls/mod.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stylus-core-0.10.2/src/calls/errors.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stylus-core-0.10.2/src/host.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stylus-core-0.10.2/src/sol.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stylus-core-0.10.2/src/storage.rs
+
+/usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stylus-core-0.10.2/src/lib.rs:
+/usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stylus-core-0.10.2/src/calls/mod.rs:
+/usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stylus-core-0.10.2/src/calls/errors.rs:
+/usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stylus-core-0.10.2/src/host.rs:
+/usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stylus-core-0.10.2/src/sol.rs:
+/usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/stylus-core-0.10.2/src/storage.rs:

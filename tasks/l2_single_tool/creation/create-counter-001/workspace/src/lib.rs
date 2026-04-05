@@ -3,4 +3,6 @@
 #[macro_use]
 extern crate alloc;
 
+use alloc::{vec, vec::Vec};
+
 // TODO: Implement counter contract

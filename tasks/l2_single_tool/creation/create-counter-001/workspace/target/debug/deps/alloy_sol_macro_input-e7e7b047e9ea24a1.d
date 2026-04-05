@@ -1,0 +1,11 @@
+/workspace/target/debug/deps/alloy_sol_macro_input-e7e7b047e9ea24a1.d: /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloy-sol-macro-input-1.5.7/src/lib.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloy-sol-macro-input-1.5.7/src/attr.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloy-sol-macro-input-1.5.7/src/input.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloy-sol-macro-input-1.5.7/src/expander.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloy-sol-macro-input-1.5.7/src/../README.md
+
+/workspace/target/debug/deps/liballoy_sol_macro_input-e7e7b047e9ea24a1.rlib: /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloy-sol-macro-input-1.5.7/src/lib.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloy-sol-macro-input-1.5.7/src/attr.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloy-sol-macro-input-1.5.7/src/input.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloy-sol-macro-input-1.5.7/src/expander.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloy-sol-macro-input-1.5.7/src/../README.md
+
+/workspace/target/debug/deps/liballoy_sol_macro_input-e7e7b047e9ea24a1.rmeta: /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloy-sol-macro-input-1.5.7/src/lib.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloy-sol-macro-input-1.5.7/src/attr.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloy-sol-macro-input-1.5.7/src/input.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloy-sol-macro-input-1.5.7/src/expander.rs /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloy-sol-macro-input-1.5.7/src/../README.md
+
+/usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloy-sol-macro-input-1.5.7/src/lib.rs:
+/usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloy-sol-macro-input-1.5.7/src/attr.rs:
+/usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloy-sol-macro-input-1.5.7/src/input.rs:
+/usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloy-sol-macro-input-1.5.7/src/expander.rs:
+/usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloy-sol-macro-input-1.5.7/src/../README.md:

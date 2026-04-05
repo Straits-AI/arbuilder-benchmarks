@@ -3,6 +3,8 @@
 #[macro_use]
 extern crate alloc;
 
+use alloc::{vec, vec::Vec};
+
 use alloc::string::String;
 use stylus_sdk::{
     alloy_primitives::{Address, U256},
