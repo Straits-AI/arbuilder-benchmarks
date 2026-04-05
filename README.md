@@ -64,7 +64,8 @@ ARBuilder-benchmarks/
 │   ├── trajectory.py          # Conversation/tool-call logging
 │   └── tools/
 │       ├── registry.py        # Unified tool registry
-│       └── arbuilder_defs.py  # All 19 ARBuilder tool definitions (OpenAI format)
+│       ├── arbuilder_defs.py  # All 19 ARBuilder tool definitions (OpenAI format)
+│       └── base_tools.py      # Low-level Docker tools (bash, file_read, file_write, file_search)
 ├── evaluation/
 │   ├── tool_match.py          # L1 tool selection evaluator (L1Result, evaluate_tool_selection)
 │   └── report.py              # Report generation (L1Report)
@@ -137,6 +138,7 @@ If a `workspace/` directory exists alongside `task.yaml`, its path is automatica
 | Trajectory Logger | `harness/trajectory.py` | Records agent conversations and tool calls |
 | Tool Registry | `harness/tools/registry.py` | Maps tool names to schemas and handlers |
 | ARBuilder Tool Defs | `harness/tools/arbuilder_defs.py` | All 19 ARBuilder MCP tools in OpenAI format |
+| Base Tools | `harness/tools/base_tools.py` | Low-level Docker-env tools: bash, file_read, file_write, file_search |
 | L1 Evaluator | `evaluation/tool_match.py` | Tool selection scoring (precision, recall, arg completeness) |
 | L1 Report | `evaluation/report.py` | Aggregated report with per-category accuracy and false call rate |
 | CLI Runner | `scripts/run_benchmark.py` | Command-line entry point for running benchmarks |
