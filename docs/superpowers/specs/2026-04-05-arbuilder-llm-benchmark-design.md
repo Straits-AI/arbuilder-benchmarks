@@ -80,6 +80,8 @@ Note: L1 (tool selection) only applies to "with ARBuilder" mode since it evaluat
 
 ### Core Agent Loop
 
+Implemented in `harness/agent.py` as `AgentHarness`.
+
 ```python
 # Pseudocode
 while turns < max_turns:
@@ -92,12 +94,17 @@ while turns < max_turns:
             messages.append(tool_result(call.id, result))
 
     elif response.is_done:
+        trajectory.finalize("completed")
         break
 
+trajectory.finalize("max_turns")
 trajectory.save()
 ```
 
-- Configurable: model, max turns, available tools, temperature
+- `AgentHarness(provider, registry, max_turns=15, system_prompt=SYSTEM_PROMPT)`
+- `harness.run(task_id, prompt, mode, temperature=0)` returns a `Trajectory`
+- Tool exceptions are caught and fed back as `"Error: {e}"` so the agent can self-correct
+- Outcomes: `"completed"` (text response received) or `"max_turns"` (loop exhausted)
 - Temperature default 0 for reproducibility
 - All tool calls executed inside the Docker container (bash, file ops) or via MCP client (ARBuilder tools)
 

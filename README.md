@@ -22,6 +22,7 @@ Python 3.11+, httpx, PyYAML, Docker SDK for Python, MCP Python SDK, pytest
 ARBuilder-benchmarks/
 ├── pyproject.toml
 ├── harness/
+│   ├── agent.py               # Core agent loop (AgentHarness)
 │   ├── providers.py           # LLM provider (OpenRouter)
 │   ├── task_loader.py         # YAML task loader (BenchmarkTask dataclass)
 │   ├── trajectory.py          # Conversation/tool-call logging
@@ -39,6 +40,7 @@ ARBuilder-benchmarks/
 
 | Component | File | Description |
 |-----------|------|-------------|
+| Agent Loop | `harness/agent.py` | Core agentic coding loop with tool execution and trajectory recording |
 | LLM Provider | `harness/providers.py` | OpenRouter HTTP client |
 | Task Loader | `harness/task_loader.py` | YAML-based task loader with `BenchmarkTask` dataclass |
 | Trajectory Logger | `harness/trajectory.py` | Records agent conversations and tool calls |
