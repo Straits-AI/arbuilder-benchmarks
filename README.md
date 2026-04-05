@@ -59,6 +59,7 @@ ARBuilder-benchmarks/
 ├── pyproject.toml
 ├── harness/
 │   ├── agent.py               # Core agent loop (AgentHarness)
+│   ├── docker_env.py          # Per-task Docker container manager (DockerEnvironment)
 │   ├── providers.py           # LLM provider (OpenRouter)
 │   ├── task_loader.py         # YAML task loader (BenchmarkTask dataclass)
 │   ├── trajectory.py          # Conversation/tool-call logging
@@ -133,6 +134,7 @@ If a `workspace/` directory exists alongside `task.yaml`, its path is automatica
 | Component | File | Description |
 |-----------|------|-------------|
 | Agent Loop | `harness/agent.py` | Core agentic coding loop with tool execution and trajectory recording |
+| Docker Environment | `harness/docker_env.py` | Per-task container lifecycle: create, execute, copy_file, destroy; context manager support |
 | LLM Provider | `harness/providers.py` | OpenRouter HTTP client |
 | Task Loader | `harness/task_loader.py` | YAML-based task loader with `BenchmarkTask` dataclass |
 | Trajectory Logger | `harness/trajectory.py` | Records agent conversations and tool calls |
