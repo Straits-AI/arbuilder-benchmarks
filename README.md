@@ -23,6 +23,7 @@ ARBuilder-benchmarks/
 ├── pyproject.toml
 ├── harness/
 │   ├── providers.py           # LLM provider (OpenRouter)
+│   ├── task_loader.py         # YAML task loader (BenchmarkTask dataclass)
 │   ├── trajectory.py          # Conversation/tool-call logging
 │   └── tools/
 │       ├── registry.py        # Unified tool registry
@@ -39,9 +40,32 @@ ARBuilder-benchmarks/
 | Component | File | Description |
 |-----------|------|-------------|
 | LLM Provider | `harness/providers.py` | OpenRouter HTTP client |
+| Task Loader | `harness/task_loader.py` | YAML-based task loader with `BenchmarkTask` dataclass |
 | Trajectory Logger | `harness/trajectory.py` | Records agent conversations and tool calls |
 | Tool Registry | `harness/tools/registry.py` | Maps tool names to schemas and handlers |
 | ARBuilder Tool Defs | `harness/tools/arbuilder_defs.py` | All 19 ARBuilder MCP tools in OpenAI format |
+
+## Task Format (YAML)
+
+Each task lives in its own directory as `task.yaml`. Optional fields default as shown:
+
+```yaml
+id: l1-tool-001
+layer: L1                          # L1 | L2 | L3
+category: tool_selection
+difficulty: easy                   # easy | medium | hard
+prompt: "Which tool generates Stylus code?"
+expected_tools:
+  - name: generate_stylus_code
+    required: true
+validation:
+  fail_to_pass: []
+  pass_to_pass: []
+docker_image: arbuilder-bench/stylus-base:latest
+setup_commands: []
+```
+
+If a `workspace/` directory exists alongside `task.yaml`, its path is automatically resolved into `BenchmarkTask.workspace_dir`.
 
 ## ARBuilder Tool Coverage (19 tools)
 
