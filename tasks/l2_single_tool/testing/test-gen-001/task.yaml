@@ -1,0 +1,27 @@
+id: "l2-test-gen-001"
+layer: "l2_single_tool"
+category: "testing"
+difficulty: "easy"
+prompt: |
+  Generate unit tests for the Stylus counter contract in src/lib.rs.
+  The contract has three functions: get_count(), increment(), and decrement().
+  Add a #[cfg(test)] mod tests block at the bottom of src/lib.rs that tests:
+    1. Initial count is zero
+    2. Increment increases count by 1
+    3. Decrement decreases count by 1
+    4. Decrement does not go below zero
+  Use stylus_sdk::testing::* for test utilities.
+expected_tools:
+  - name: "generate_tests"
+    required_args: ["prompt"]
+also_accept:
+  - name: "ask_stylus"
+    required_args: ["question"]
+docker_image: "arbuilder-bench/stylus-base:latest"
+setup_commands:
+  - "cp -r /task/workspace/* /workspace/"
+validation:
+  compilation: true
+  tests:
+    fail_to_pass: []
+    pass_to_pass: []

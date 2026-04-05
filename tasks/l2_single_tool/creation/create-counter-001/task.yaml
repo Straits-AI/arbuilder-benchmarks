@@ -1,0 +1,22 @@
+id: "l2-create-counter-001"
+layer: "l2_single_tool"
+category: "creation"
+difficulty: "easy"
+prompt: |
+  Generate a Stylus counter contract with increment, decrement, and get_count functions.
+  Use stylus-sdk 0.10.0. The counter should start at 0.
+  Write the implementation in src/lib.rs.
+expected_tools:
+  - name: "generate_stylus_code"
+    required_args: ["prompt"]
+also_accept:
+  - name: "get_stylus_context"
+    required_args: ["query"]
+docker_image: "arbuilder-bench/stylus-base:latest"
+setup_commands:
+  - "cp -r /task/workspace/* /workspace/"
+validation:
+  compilation: true
+  tests:
+    fail_to_pass: []
+    pass_to_pass: []

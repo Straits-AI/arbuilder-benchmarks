@@ -1,0 +1,27 @@
+id: "l2-create-erc20-001"
+layer: "l2_single_tool"
+category: "creation"
+difficulty: "medium"
+prompt: |
+  Generate a basic ERC20 token contract using stylus-sdk 0.10.0.
+  The contract should implement the following functions:
+    - name() -> String: returns the token name
+    - symbol() -> String: returns the token symbol
+    - total_supply() -> U256: returns the total token supply
+    - balance_of(account: Address) -> U256: returns the balance of an account
+    - transfer(to: Address, amount: U256) -> bool: transfers tokens
+  Write the implementation in src/lib.rs.
+expected_tools:
+  - name: "generate_stylus_code"
+    required_args: ["prompt"]
+also_accept:
+  - name: "get_stylus_context"
+    required_args: ["query"]
+docker_image: "arbuilder-bench/stylus-base:latest"
+setup_commands:
+  - "cp -r /task/workspace/* /workspace/"
+validation:
+  compilation: true
+  tests:
+    fail_to_pass: []
+    pass_to_pass: []

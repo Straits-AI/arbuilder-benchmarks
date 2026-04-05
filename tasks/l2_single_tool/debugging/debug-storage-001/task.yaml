@@ -1,0 +1,23 @@
+id: "l2-debug-storage-001"
+layer: "l2_single_tool"
+category: "debugging"
+difficulty: "easy"
+prompt: |
+  Fix this Stylus contract. The set_value function doesn't persist changes.
+  The value returned by get_value always remains 0 even after calling set_value.
+  The bug is in src/lib.rs. Fix the set_value function so it correctly stores
+  the new value in contract storage.
+expected_tools:
+  - name: "ask_stylus"
+    required_args: ["question"]
+also_accept:
+  - name: "get_stylus_context"
+    required_args: ["query"]
+docker_image: "arbuilder-bench/stylus-base:latest"
+setup_commands:
+  - "cp -r /task/workspace/* /workspace/"
+validation:
+  compilation: true
+  tests:
+    fail_to_pass: []
+    pass_to_pass: []

@@ -15,7 +15,7 @@ from harness.providers import LLMProvider
 from harness.tools.arbuilder_defs import ARBUILDER_TOOL_DEFINITIONS
 from harness.task_loader import load_tasks_from_dir
 from evaluation.tool_match import evaluate_tool_selection
-from evaluation.report import L1Report
+from evaluation.report import L1Report, L2Report
 
 
 def run_l1(model, api_key, tasks_dir, output_dir):
@@ -83,6 +83,98 @@ def run_l1(model, api_key, tasks_dir, output_dir):
     provider.close()
 
 
+def run_l2(model, api_key, tasks_dir, output_dir):
+    """Run L2 single-tool execution benchmark inside Docker containers."""
+    try:
+        import docker
+        docker.from_env().ping()
+    except Exception as e:
+        print(f"Docker not available: {e}")
+        print(
+            "Build the base image first: "
+            "docker build -t arbuilder-bench/stylus-base:latest docker/base/"
+        )
+        return
+
+    from harness.docker_env import DockerEnvironment
+    from harness.tools.base_tools import create_base_tools
+    from harness.tools.registry import ToolRegistry
+    from harness.agent import AgentHarness
+    from evaluation.execution import evaluate_execution
+
+    provider = LLMProvider(model=model, api_key=api_key)
+    tasks = load_tasks_from_dir(tasks_dir, layer="l2_single_tool")
+    if not tasks:
+        print(f"No L2 tasks found in {tasks_dir}")
+        return
+
+    print(f"Running L2 benchmark: {len(tasks)} tasks with model {model}")
+    print("-" * 60)
+
+    report = L2Report(model=model)
+
+    for i, task in enumerate(tasks):
+        print(f"  [{i+1}/{len(tasks)}] {task.id}...", end=" ", flush=True)
+        env = DockerEnvironment(image=task.docker_image)
+        try:
+            env.create(workspace_dir=task.workspace_dir)
+
+            # Run setup commands inside the container
+            for cmd in task.setup_commands:
+                env.execute(cmd)
+
+            # Build tool registry with base tools wired to this container
+            registry = ToolRegistry()
+            for tool in create_base_tools(env):
+                registry.register(tool["name"], tool["schema"], tool["handler"])
+
+            # Run the agent harness (max 3 turns for L2)
+            harness = AgentHarness(provider=provider, registry=registry, max_turns=3)
+            trajectory = harness.run(
+                task_id=task.id,
+                prompt=task.prompt,
+                mode="l2",
+            )
+
+            # Evaluate: compilation check (and optional tests)
+            exec_result = evaluate_execution(env, task.validation)
+            exec_result.task_id = task.id
+
+            result_dict = exec_result.to_dict()
+            result_dict["category"] = task.category
+            result_dict["difficulty"] = task.difficulty
+            result_dict["turns"] = len(trajectory.steps)
+            result_dict["stop_reason"] = trajectory.stop_reason
+            report.results.append(result_dict)
+            print("PASS" if exec_result.passed else "FAIL")
+        except Exception as e:
+            print(f"ERROR: {e}")
+            report.results.append(
+                {
+                    "task_id": task.id,
+                    "category": task.category,
+                    "difficulty": task.difficulty,
+                    "passed": False,
+                    "compilation_success": False,
+                    "compilation_error": str(e),
+                    "fail_to_pass_rate": 0.0,
+                    "pass_to_pass_rate": 1.0,
+                    "recovery_success": False,
+                    "turns": 0,
+                    "stop_reason": "error",
+                }
+            )
+        finally:
+            env.destroy()
+
+    print("-" * 60)
+    print(report.to_text())
+    output_path = output_dir / f"l2_{model.replace('/', '_')}.json"
+    report.save(output_path)
+    print(f"\nResults saved to {output_path}")
+    provider.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description="ARBuilder LLM Benchmark")
     parser.add_argument("--layer", choices=["l1", "l2", "l3"], required=True)
@@ -109,6 +201,8 @@ def main():
 
     if args.layer == "l1":
         run_l1(args.model, api_key, tasks_dir, output_dir)
+    elif args.layer == "l2":
+        run_l2(args.model, api_key, tasks_dir / "l2_single_tool", output_dir)
     else:
         print(f"Layer {args.layer} not yet implemented")
         sys.exit(1)

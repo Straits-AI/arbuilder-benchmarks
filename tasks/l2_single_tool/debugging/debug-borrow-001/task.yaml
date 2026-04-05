@@ -1,0 +1,23 @@
+id: "l2-debug-borrow-001"
+layer: "l2_single_tool"
+category: "debugging"
+difficulty: "medium"
+prompt: |
+  Fix the borrow checker error in this Stylus contract in src/lib.rs.
+  The deposit function fails to compile because it tries to use self.vm().msg_sender()
+  while also mutably borrowing self via self.owner.set().
+  Fix the borrow checker error so the contract compiles correctly.
+expected_tools:
+  - name: "ask_stylus"
+    required_args: ["question"]
+also_accept:
+  - name: "get_stylus_context"
+    required_args: ["query"]
+docker_image: "arbuilder-bench/stylus-base:latest"
+setup_commands:
+  - "cp -r /task/workspace/* /workspace/"
+validation:
+  compilation: true
+  tests:
+    fail_to_pass: []
+    pass_to_pass: []

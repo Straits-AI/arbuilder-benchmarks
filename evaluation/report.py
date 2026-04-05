@@ -2,6 +2,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 import json
+from typing import List
 
 
 @dataclass
@@ -65,6 +66,63 @@ class L1Report:
             "avg_precision": self.avg_precision,
             "avg_recall": self.avg_recall,
             "false_call_rate": self.false_call_rate,
+            "by_category": self.by_category,
+            "results": self.results,
+        }
+        path.write_text(json.dumps(data, indent=2))
+
+
+@dataclass
+class L2Report:
+    model: str
+    results: List[dict] = field(default_factory=list)
+
+    @property
+    def overall_pass_rate(self) -> float:
+        """Fraction of tasks that passed."""
+        if not self.results:
+            return 0.0
+        return sum(1 for r in self.results if r.get("passed")) / len(self.results)
+
+    @property
+    def compilation_rate(self) -> float:
+        """Fraction of tasks that compiled successfully."""
+        if not self.results:
+            return 0.0
+        return sum(1 for r in self.results if r.get("compilation_success")) / len(self.results)
+
+    @property
+    def by_category(self) -> dict:
+        """Pass rate per category."""
+        cats: dict = defaultdict(list)
+        for r in self.results:
+            cats[r.get("category", "unknown")].append(r.get("passed", False))
+        return {cat: sum(v) / len(v) for cat, v in cats.items()}
+
+    def to_text(self) -> str:
+        """Human-readable report."""
+        passed = sum(1 for r in self.results if r.get("passed"))
+        total = len(self.results)
+        lines = [
+            f"Model: {self.model}",
+            "",
+            "L2 Single-Tool Execution:",
+            f"  Overall Pass Rate:    {self.overall_pass_rate:.1%} ({passed}/{total})",
+            f"  Compilation Rate:     {self.compilation_rate:.1%}",
+            "  By Category:",
+        ]
+        for cat, rate in sorted(self.by_category.items()):
+            cat_total = sum(1 for r in self.results if r.get("category") == cat)
+            cat_passed = sum(1 for r in self.results if r.get("category") == cat and r.get("passed"))
+            lines.append(f"    {cat}: {rate:.1%} ({cat_passed}/{cat_total})")
+        return "\n".join(lines)
+
+    def save(self, path: Path) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        data = {
+            "model": self.model,
+            "overall_pass_rate": self.overall_pass_rate,
+            "compilation_rate": self.compilation_rate,
             "by_category": self.by_category,
             "results": self.results,
         }

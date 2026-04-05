@@ -1,0 +1,25 @@
+id: "l2-feature-add-owner-001"
+layer: "l2_single_tool"
+category: "feature-addition"
+difficulty: "medium"
+prompt: |
+  Add access control to this Stylus counter contract in src/lib.rs.
+  Specifically:
+    1. Add an owner address field to the sol_storage! macro
+    2. Set the owner to msg_sender() during deployment (in an init function or constructor)
+    3. Add an only_owner check to the increment function so it reverts if called by non-owner
+  Keep the existing decrement and get_count functions unchanged.
+expected_tools:
+  - name: "ask_stylus"
+    required_args: ["question"]
+also_accept:
+  - name: "get_stylus_context"
+    required_args: ["query"]
+docker_image: "arbuilder-bench/stylus-base:latest"
+setup_commands:
+  - "cp -r /task/workspace/* /workspace/"
+validation:
+  compilation: true
+  tests:
+    fail_to_pass: []
+    pass_to_pass: []
