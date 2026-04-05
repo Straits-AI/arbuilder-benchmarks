@@ -66,7 +66,8 @@ ARBuilder-benchmarks/
 │   └── tools/
 │       ├── registry.py        # Unified tool registry
 │       ├── arbuilder_defs.py  # All 19 ARBuilder tool definitions (OpenAI format)
-│       └── base_tools.py      # Low-level Docker tools (bash, file_read, file_write, file_search)
+│       ├── base_tools.py      # Low-level Docker tools (bash, file_read, file_write, file_search)
+│       └── mcp_client.py      # MCP client (stdio transport, proxies tool calls from ARBuilder server)
 ├── evaluation/
 │   ├── tool_match.py          # L1 tool selection evaluator (L1Result, evaluate_tool_selection)
 │   ├── execution.py           # L2 execution evaluator (L2Result, evaluate_execution)
@@ -142,6 +143,7 @@ If a `workspace/` directory exists alongside `task.yaml`, its path is automatica
 | Tool Registry | `harness/tools/registry.py` | Maps tool names to schemas and handlers |
 | ARBuilder Tool Defs | `harness/tools/arbuilder_defs.py` | All 19 ARBuilder MCP tools in OpenAI format |
 | Base Tools | `harness/tools/base_tools.py` | Low-level Docker-env tools: bash, file_read, file_write, file_search |
+| MCP Client | `harness/tools/mcp_client.py` | Connects to ARBuilder MCP server via stdio; loads and proxies tool calls |
 | L1 Evaluator | `evaluation/tool_match.py` | Tool selection scoring (precision, recall, arg completeness) |
 | L2 Evaluator | `evaluation/execution.py` | Compilation and test pass rate scoring (L2Result, evaluate_execution) |
 | L1 Report | `evaluation/report.py` | Aggregated report with per-category accuracy and false call rate |
