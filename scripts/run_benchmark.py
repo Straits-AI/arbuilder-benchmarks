@@ -143,8 +143,8 @@ def run_l2(model, api_key, tasks_dir, output_dir):
             result_dict = exec_result.to_dict()
             result_dict["category"] = task.category
             result_dict["difficulty"] = task.difficulty
-            result_dict["turns"] = len(trajectory.steps)
-            result_dict["stop_reason"] = trajectory.stop_reason
+            result_dict["turns"] = trajectory.num_turns
+            result_dict["stop_reason"] = trajectory.outcome
             report.results.append(result_dict)
             print("PASS" if exec_result.passed else "FAIL")
         except Exception as e:
