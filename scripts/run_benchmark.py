@@ -15,7 +15,7 @@ from harness.providers import LLMProvider
 from harness.tools.arbuilder_defs import ARBUILDER_TOOL_DEFINITIONS
 from harness.task_loader import load_tasks_from_dir
 from evaluation.tool_match import evaluate_tool_selection
-from evaluation.report import L1Report, L2Report
+from evaluation.report import L1Report, L2Report, L3Report
 
 
 def run_l1(model, api_key, tasks_dir, output_dir):
@@ -175,6 +175,107 @@ def run_l2(model, api_key, tasks_dir, output_dir):
     provider.close()
 
 
+def run_l3(model, api_key, tasks_dir, output_dir, repeat=1):
+    """Run L3 agentic benchmark with optional pass^k."""
+    try:
+        import docker
+        docker.from_env().ping()
+    except Exception as e:
+        print(f"Docker not available: {e}")
+        print("Build the base image first: docker build -t arbuilder-bench/stylus-base:latest docker/base/")
+        return
+
+    from harness.docker_env import DockerEnvironment
+    from harness.tools.base_tools import create_base_tools
+    from harness.tools.registry import ToolRegistry
+    from harness.agent import AgentHarness
+    from evaluation.task_completion import evaluate_task_completion, compute_pass_k, L3Result
+
+    provider = LLMProvider(model=model, api_key=api_key)
+    tasks = load_tasks_from_dir(tasks_dir, layer="l3_agentic")
+    if not tasks:
+        print(f"No L3 tasks found in {tasks_dir}")
+        return
+
+    print(f"Running L3 benchmark: {len(tasks)} tasks, {repeat} run(s) per task, model {model}")
+    print("-" * 60)
+
+    report = L3Report(model=model)
+
+    # Track per-task completion across repeats for pass^k
+    task_runs: dict[str, list[bool]] = {}
+
+    for run_idx in range(repeat):
+        if repeat > 1:
+            print(f"\n--- Run {run_idx + 1}/{repeat} ---")
+
+        for i, task in enumerate(tasks):
+            print(f"  [{i+1}/{len(tasks)}] {task.id}...", end=" ", flush=True)
+            env = DockerEnvironment(image=task.docker_image)
+            try:
+                env.create(workspace_dir=task.workspace_dir)
+
+                # Run setup commands
+                for cmd in task.setup_commands:
+                    env.execute(cmd)
+
+                # Build tool registry with base tools
+                registry = ToolRegistry()
+                for tool in create_base_tools(env):
+                    registry.register(tool["name"], tool["schema"], tool["handler"])
+
+                # Run agent harness (max 15 turns for L3)
+                harness = AgentHarness(provider=provider, registry=registry, max_turns=15)
+                trajectory = harness.run(
+                    task_id=task.id,
+                    prompt=task.prompt,
+                    mode="l3",
+                )
+
+                # Evaluate
+                l3_result = evaluate_task_completion(env, task.validation, trajectory)
+
+                result_dict = l3_result.to_dict()
+                result_dict["category"] = task.category
+                result_dict["difficulty"] = task.difficulty
+                result_dict["run"] = run_idx
+                report.results.append(result_dict)
+
+                # Track for pass^k
+                task_runs.setdefault(task.id, []).append(l3_result.completed)
+
+                print("PASS" if l3_result.completed else "FAIL")
+            except Exception as e:
+                print(f"ERROR: {e}")
+                report.results.append({
+                    "task_id": task.id,
+                    "category": task.category,
+                    "difficulty": task.difficulty,
+                    "completed": False,
+                    "compilation_success": False,
+                    "fail_to_pass_rate": 0.0,
+                    "pass_to_pass_rate": 1.0,
+                    "num_turns": 0,
+                    "total_tokens": 0,
+                    "total_cost": 0.0,
+                    "run": run_idx,
+                })
+                task_runs.setdefault(task.id, []).append(False)
+            finally:
+                env.destroy()
+
+    # Compute pass^k for each task
+    for task_id, runs in task_runs.items():
+        report.pass_k_results[task_id] = compute_pass_k(runs)
+
+    print("-" * 60)
+    print(report.to_text())
+    output_path = output_dir / f"l3_{model.replace('/', '_')}.json"
+    report.save(output_path)
+    print(f"\nResults saved to {output_path}")
+    provider.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description="ARBuilder LLM Benchmark")
     parser.add_argument("--layer", choices=["l1", "l2", "l3"], required=True)
@@ -188,6 +289,7 @@ def main():
         default=None,
         help="OpenRouter API key (or OPENROUTER_API_KEY env)",
     )
+    parser.add_argument("--repeat", type=int, default=1, help="Number of runs per task for pass^k (L3 only)")
     args = parser.parse_args()
 
     api_key = args.api_key or os.environ.get("OPENROUTER_API_KEY")
@@ -203,9 +305,8 @@ def main():
         run_l1(args.model, api_key, tasks_dir, output_dir)
     elif args.layer == "l2":
         run_l2(args.model, api_key, tasks_dir / "l2_single_tool", output_dir)
-    else:
-        print(f"Layer {args.layer} not yet implemented")
-        sys.exit(1)
+    elif args.layer == "l3":
+        run_l3(args.model, api_key, tasks_dir, output_dir, repeat=args.repeat)
 
 
 if __name__ == "__main__":

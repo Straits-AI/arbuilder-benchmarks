@@ -35,6 +35,15 @@ python scripts/run_benchmark.py \
 
 Results are written to `results/l1_anthropic_claude-sonnet-4.json` and a human-readable summary is printed to stdout.
 
+### Run L3: Agentic Task Completion
+
+```bash
+python scripts/run_benchmark.py --layer l3 --model anthropic/claude-sonnet-4
+
+# With pass^k (run each task 3 times)
+python scripts/run_benchmark.py --layer l3 --model anthropic/claude-sonnet-4 --repeat 3
+```
+
 ## Architecture
 
 ### Three Evaluation Layers
