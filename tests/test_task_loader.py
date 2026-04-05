@@ -164,3 +164,47 @@ def test_workspace_dir_resolved():
         assert task.workspace_dir is not None
         assert task.workspace_dir.name == "workspace"
         assert task.workspace_dir.is_dir()
+
+
+# ---------------------------------------------------------------------------
+# 6. also_accept field is loaded from YAML
+# ---------------------------------------------------------------------------
+
+def test_also_accept_loaded():
+    data = {
+        "id": "l1-aa-001",
+        "layer": "L1",
+        "category": "tool_selection",
+        "difficulty": "easy",
+        "prompt": "Which tool searches docs?",
+        "expected_tools": [{"name": "ask_stylus", "required_args": ["query"]}],
+        "also_accept": [{"name": "search_docs", "required_args": ["term"]}],
+    }
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        task_file = Path(tmpdir) / "task.yaml"
+        task_file.write_text(yaml.dump(data))
+
+        task = load_task(task_file)
+
+    assert hasattr(task, "also_accept")
+    assert task.also_accept == [{"name": "search_docs", "required_args": ["term"]}]
+
+
+def test_also_accept_defaults_to_empty_list():
+    data = {
+        "id": "l1-aa-002",
+        "layer": "L1",
+        "category": "tool_selection",
+        "difficulty": "easy",
+        "prompt": "Simple task without also_accept.",
+    }
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        task_file = Path(tmpdir) / "task.yaml"
+        task_file.write_text(yaml.dump(data))
+
+        task = load_task(task_file)
+
+    assert hasattr(task, "also_accept")
+    assert task.also_accept == []

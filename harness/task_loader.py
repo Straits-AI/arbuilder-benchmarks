@@ -14,6 +14,7 @@ class BenchmarkTask:
     difficulty: str
     prompt: str
     expected_tools: list[dict] = field(default_factory=list)
+    also_accept: list[dict] = field(default_factory=list)
     validation: dict = field(default_factory=dict)
     docker_image: str = "arbuilder-bench/stylus-base:latest"
     setup_commands: list[str] = field(default_factory=list)
@@ -39,6 +40,7 @@ def load_task(path: Path) -> BenchmarkTask:
         difficulty=raw["difficulty"],
         prompt=raw["prompt"],
         expected_tools=raw.get("expected_tools", []),
+        also_accept=raw.get("also_accept", []),
         validation=raw.get("validation", {}),
         docker_image=raw.get("docker_image", "arbuilder-bench/stylus-base:latest"),
         setup_commands=raw.get("setup_commands", []),

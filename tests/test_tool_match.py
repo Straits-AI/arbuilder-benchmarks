@@ -117,3 +117,73 @@ def test_extra_tools_penalize_precision():
     assert result.arg_completeness == 1.0
     # passed: recall==1.0 AND arg_completeness==1.0 → True
     assert result.passed is True
+
+
+# ---------------------------------------------------------------------------
+# 8. Deduplication — same tool called twice counts as one
+# ---------------------------------------------------------------------------
+def test_deduplicates_actual_calls():
+    expected = [{"name": "generate_validator_setup", "required_args": ["config"]}]
+    # Model called the same tool 3 times; should be treated as a single call
+    actual = [
+        {"name": "generate_validator_setup", "args": {"config": "cfg1"}, "id": "d1"},
+        {"name": "generate_validator_setup", "args": {"config": "cfg2"}, "id": "d2"},
+        {"name": "generate_validator_setup", "args": {"config": "cfg3"}, "id": "d3"},
+    ]
+
+    result = evaluate_tool_selection(expected, actual)
+
+    # After dedup, 1 actual call matching 1 expected → precision = 1.0
+    assert result.precision == 1.0
+    assert result.recall == 1.0
+    assert result.arg_completeness == 1.0
+    assert result.passed is True
+
+
+# ---------------------------------------------------------------------------
+# 9. also_accept — primary expected passes, also_accept is ignored
+# ---------------------------------------------------------------------------
+def test_also_accept_primary_passes():
+    expected = [{"name": "ask_stylus", "required_args": ["query"]}]
+    also_accept = [{"name": "search_docs", "required_args": ["term"]}]
+    actual = [{"name": "ask_stylus", "args": {"query": "hello"}, "id": "e1"}]
+
+    result = evaluate_tool_selection(expected, actual, also_accept=also_accept)
+
+    assert result.passed is True
+    assert result.recall == 1.0
+    assert result.precision == 1.0
+
+
+# ---------------------------------------------------------------------------
+# 10. also_accept — primary fails but also_accept matches → passed=True
+# ---------------------------------------------------------------------------
+def test_also_accept_alternative_passes():
+    expected = [{"name": "ask_stylus", "required_args": ["query"]}]
+    also_accept = [{"name": "search_docs", "required_args": ["term"]}]
+    # Model called the alternative tool with all required args
+    actual = [{"name": "search_docs", "args": {"term": "Stylus"}, "id": "f1"}]
+
+    result = evaluate_tool_selection(expected, actual, also_accept=also_accept)
+
+    assert result.passed is True
+    assert result.recall == 1.0
+
+
+# ---------------------------------------------------------------------------
+# 11. also_accept — neither passes, use higher recall result
+# ---------------------------------------------------------------------------
+def test_also_accept_neither_passes():
+    expected = [
+        {"name": "ask_stylus", "required_args": ["query"]},
+        {"name": "generate_stylus_code", "required_args": ["prompt"]},
+    ]
+    also_accept = [{"name": "search_docs", "required_args": ["term"]}]
+    # Calling ask_stylus only gives recall 0.5 for primary, 0.0 for also_accept
+    actual = [{"name": "ask_stylus", "args": {"query": "hi"}, "id": "g1"}]
+
+    result = evaluate_tool_selection(expected, actual, also_accept=also_accept)
+
+    # Neither passes; primary has recall 0.5 vs also_accept 0.0 → use primary
+    assert result.passed is False
+    assert result.recall == 0.5

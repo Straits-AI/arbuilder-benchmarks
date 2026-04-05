@@ -25,24 +25,24 @@ class L1Result:
         }
 
 
-def evaluate_tool_selection(
+def _score_against(
     expected_tools: list[dict],
-    actual_calls: list[dict],
+    deduped_calls: list[dict],
 ) -> L1Result:
-    """Compare an LLM's tool call choices against ground truth.
+    """Internal helper: score a deduplicated actual call list against expected tools.
 
     Args:
         expected_tools: list of {"name": str, "required_args": [str]}
-        actual_calls:   list of {"name": str, "args": dict, "id": str}
+        deduped_calls:  deduplicated list of {"name": str, "args": dict, ...}
 
     Returns:
-        L1Result with precision, recall, arg_completeness, and passed flag.
+        L1Result (task_id left as default empty string).
     """
     result = L1Result()
 
     # Case 1: no tool should have been called
     if not expected_tools:
-        if not actual_calls:
+        if not deduped_calls:
             result.tool_name_accuracy = 1.0
             result.precision = 1.0
             result.recall = 1.0
@@ -56,14 +56,14 @@ def evaluate_tool_selection(
 
     # Case 2: tools were expected
     expected_names = {t["name"] for t in expected_tools}
-    actual_names = [c["name"] for c in actual_calls]
+    actual_names = [c["name"] for c in deduped_calls]
 
     correct_names = [n for n in actual_names if n in expected_names]
     correct_count = len(correct_names)
 
     # precision: fraction of actual calls that were correct
-    if actual_calls:
-        result.precision = correct_count / len(actual_calls)
+    if deduped_calls:
+        result.precision = correct_count / len(deduped_calls)
     else:
         result.precision = 0.0
 
@@ -74,7 +74,7 @@ def evaluate_tool_selection(
     # arg_completeness: for each expected tool, if it was called check required args
     # Build a lookup from actual call name -> args (use first matching call per name)
     actual_by_name: dict[str, dict] = {}
-    for call in actual_calls:
+    for call in deduped_calls:
         name = call["name"]
         if name not in actual_by_name:
             actual_by_name[name] = call.get("args", {}) or {}
@@ -101,3 +101,48 @@ def evaluate_tool_selection(
 
     result.passed = result.recall == 1.0 and result.arg_completeness == 1.0
     return result
+
+
+def evaluate_tool_selection(
+    expected_tools: list[dict],
+    actual_calls: list[dict],
+    also_accept: list[dict] | None = None,
+) -> L1Result:
+    """Compare an LLM's tool call choices against ground truth.
+
+    Args:
+        expected_tools: list of {"name": str, "required_args": [str]}
+        actual_calls:   list of {"name": str, "args": dict, "id": str}
+        also_accept:    optional list of alternative valid tool selections in the
+                        same format as expected_tools.  If provided, the model's
+                        calls are evaluated against both lists; the result that
+                        produces ``passed=True`` is returned (primary preferred).
+                        If neither passes, the result with the higher recall is
+                        returned.
+
+    Returns:
+        L1Result with precision, recall, arg_completeness, and passed flag.
+    """
+    # Deduplicate actual_calls by tool name — keep only the first call per unique name.
+    seen_names: set[str] = set()
+    deduped_calls: list[dict] = []
+    for call in actual_calls:
+        name = call["name"]
+        if name not in seen_names:
+            seen_names.add(name)
+            deduped_calls.append(call)
+
+    primary = _score_against(expected_tools, deduped_calls)
+
+    if also_accept:
+        alternative = _score_against(also_accept, deduped_calls)
+
+        # Prefer whichever passes; if both pass prefer primary; if neither, higher recall.
+        if primary.passed:
+            return primary
+        if alternative.passed:
+            return alternative
+        # Neither passed — return the one with higher recall.
+        return primary if primary.recall >= alternative.recall else alternative
+
+    return primary
