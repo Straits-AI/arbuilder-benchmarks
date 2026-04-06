@@ -112,7 +112,7 @@ class LLMProvider:
         last_error: Exception | None = None
 
         for attempt in range(self.max_retries):
-            with httpx.Client() as client:
+            with httpx.Client(timeout=300.0) as client:
                 response = client.post(url, json=payload, headers=headers)
 
             status = response.status_code
