@@ -367,3 +367,25 @@ In priority order:
 - **LLM-as-judge**: For Q&A tool evaluation in L2, which judge model? GPT-4o is common but adds cost/dependency.
 - **pass^k value of k**: tau-bench uses k=5, but each run costs money. Start with k=3?
 - **Task refresh cadence**: How often to add new tasks to prevent overfitting?
+
+---
+
+## Results
+
+Initial benchmark results (April 6, 2026) for three models — Qwen 3.6+ (free), GLM-5, and MiniMax M2.7 — across all three layers:
+
+| Layer | Tasks | Qwen 3.6+ | GLM-5 | MiniMax M2.7 |
+|-------|-------|-----------|-------|--------------|
+| L1 Tool Selection | 46 | 80.4% | 78.3% | 78.3% |
+| L2 Single-Tool Execution | 6 | 33.3%* | 66.7% | 66.7% |
+| L3 Agentic Completion | 8 | 37.5% | 50.0% | 37.5% |
+
+*Qwen L2 affected by 2 rate-limit failures on free tier.
+
+Key findings:
+- Debugging is universally the strongest category (100% for GLM-5 and MiniMax at L3).
+- Feature addition is universally 0% at L3 across all models — the largest open gap for ARBuilder tooling.
+- Tool selection clusters tightly (78–80%), making L1 a poor model differentiator at this stage.
+- Streaming eliminated all mid-generation timeout failures after the first pre-streaming run.
+
+Full methodology, per-category breakdowns, and analysis: [docs/benchmark-report.md](../../benchmark-report.md)

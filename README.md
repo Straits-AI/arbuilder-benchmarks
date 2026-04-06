@@ -1,16 +1,102 @@
 # ARBuilder LLM Benchmark
 
-LLM benchmarking framework for evaluating coding agents on Stylus smart contract development.
+A standalone benchmarking framework that evaluates LLMs on Stylus smart contract development tasks across three layers: tool selection (L1), code compilation and test execution (L2), and end-to-end agentic task completion (L3). It wraps any OpenRouter-accessible model in a minimal agentic coding harness, exposes the full ARBuilder MCP tool surface, and runs structured tasks inside per-task Docker containers for fully reproducible, verifiable outcomes.
 
-## Overview
+---
 
-The harness wraps an LLM (via OpenRouter), exposes ARBuilder MCP tools, and runs an agent loop against structured tasks. Results are scored across three evaluation layers:
+## Stats
 
-- **L1** — Tool selection accuracy (did the model pick the right tool with the right args?)
-- **L2** — Compilation / test success (does generated code compile and pass tests?)
-- **L3** — End-to-end task completion with pass^k consistency
+| Metric | Value |
+|--------|-------|
+| Total tests | 136 |
+| Total tasks | 60 |
+| L1 tasks | 46 |
+| L2 tasks | 6 |
+| L3 tasks | 8 |
+| Models benchmarked | 3 |
 
-Each task runs in a Docker container for reproducibility.
+---
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    ARBuilder LLM Benchmark                      │
+│                                                                 │
+│  ┌──────────────────────────────────────────────────────────┐   │
+│  │                     Benchmark Harness                    │   │
+│  │  run_benchmark.py ──► AgentHarness ──► OpenRouter LLM   │   │
+│  │                            │                             │   │
+│  │                    ┌───────┴───────┐                     │   │
+│  │                    ▼               ▼                     │   │
+│  │             Tool Registry    DockerEnvironment           │   │
+│  │           ┌──────┴──────┐         │                     │   │
+│  │           ▼             ▼         ▼                     │   │
+│  │      ARBuilder       Base      bash / file ops          │   │
+│  │      MCP Tools       Tools    (per-task container)      │   │
+│  │     (19 tools)                                          │   │
+│  └──────────────────────────────────────────────────────────┘   │
+│                                                                 │
+│  ┌────────────┐  ┌────────────────────┐  ┌───────────────────┐  │
+│  │     L1     │  │         L2         │  │        L3         │  │
+│  │  Tool      │  │  Single-Tool       │  │  Agentic Task     │  │
+│  │ Selection  │  │  Execution         │  │  Completion       │  │
+│  │            │  │                    │  │                   │  │
+│  │ 46 tasks   │  │  6 tasks           │  │  8 tasks          │  │
+│  │ single-turn│  │  up to 3 turns     │  │  up to 15 turns   │  │
+│  │ tool match │  │  compile + test    │  │  pass^k scoring   │  │
+│  └────────────┘  └────────────────────┘  └───────────────────┘  │
+│                                                                 │
+│  ┌──────────────────────────────────────────────────────────┐   │
+│  │                     Evaluation                           │   │
+│  │  tool_match.py  ──  execution.py  ──  report.py         │   │
+│  └──────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### Three Evaluation Layers
+
+| Layer | What Is Evaluated | Mode | Tasks |
+|-------|-------------------|------|-------|
+| **L1** | Tool selection — did the model call the right tool with the right arguments? | Single-turn | 46 |
+| **L2** | Code quality — does generated Stylus code compile and pass unit tests? | Up to 3 turns | 6 |
+| **L3** | End-to-end task completion — full agentic loop with pass^k consistency | Agentic (up to 15 turns) | 8 |
+
+---
+
+## Results Summary
+
+### L1 Tool Selection (46 tasks)
+
+| Model | Overall | Bridging | Creation | dApp | Debugging | Feature | Multi-tool | No-tool | Orbit | Testing |
+|-------|---------|----------|----------|------|-----------|---------|------------|---------|-------|---------|
+| Qwen 3.6+ (free) | 80.4% | 100% | 37.5% | 100% | 75% | 100% | 75% | 100% | 100% | 75% |
+| GLM-5 | 78.3% | 100% | 100% | 100% | 75% | 67% | 100% | 75% | 50% | 25% |
+| MiniMax M2.7 | 78.3% | 100% | 75% | 100% | 75% | 33% | 75% | 100% | 100% | 75% |
+
+### L2 Single-Tool Execution (6 tasks)
+
+| Model | Overall | Creation | Debugging | Feature | Testing |
+|-------|---------|----------|-----------|---------|---------|
+| Qwen 3.6+ (free) | 33.3% | 0% | 100% | 0% | 0% |
+| GLM-5 | 66.7% | 50% | 100% | 0% | 100% |
+| MiniMax M2.7 | 66.7% | 50% | 100% | 0% | 100% |
+
+*Qwen L2 affected by 2 rate-limit failures on free tier.*
+
+### L3 Agentic Task Completion (8 tasks)
+
+| Model | Overall | Creation | Debugging | Feature | Avg Turns |
+|-------|---------|----------|-----------|---------|-----------|
+| Qwen 3.6+ (free) | 37.5% | 33% | 67% | 0% | 5.7 |
+| GLM-5 | 50.0% | 33% | 100% | 0% | 5.2 |
+| MiniMax M2.7 | 37.5% | 0% | 100% | 0% | 5.7 |
+
+*Qwen L3 debugging affected by 1 rate-limit error. Feature addition (0% all models) is the hardest open problem.*
+
+Full analysis and methodology: [docs/benchmark-report.md](docs/benchmark-report.md)
+
+---
 
 ## Quick Start
 
@@ -23,7 +109,15 @@ pip install -e ".[dev]"
 cp .env.example .env   # add your OPENROUTER_API_KEY
 ```
 
-### Run L1 Benchmark
+### Build the Docker Base Image
+
+```bash
+docker build -t arbuilder-bench/stylus-base:latest docker/
+```
+
+### Run Benchmarks
+
+**L1 — Tool Selection:**
 
 ```bash
 python scripts/run_benchmark.py \
@@ -33,35 +127,86 @@ python scripts/run_benchmark.py \
   --output-dir results
 ```
 
-Results are written to `results/l1_anthropic_claude-sonnet-4.json` and a human-readable summary is printed to stdout.
-
-### Run L3: Agentic Task Completion
+**L2 — Single-Tool Execution:**
 
 ```bash
-python scripts/run_benchmark.py --layer l3 --model anthropic/claude-sonnet-4
-
-# With pass^k (run each task 3 times)
-python scripts/run_benchmark.py --layer l3 --model anthropic/claude-sonnet-4 --repeat 3
+python scripts/run_benchmark.py \
+  --layer l2 \
+  --model anthropic/claude-sonnet-4 \
+  --tasks-dir tasks \
+  --output-dir results
 ```
 
-## Architecture
+**L3 — Agentic Task Completion:**
 
-### Three Evaluation Layers
+```bash
+python scripts/run_benchmark.py \
+  --layer l3 \
+  --model anthropic/claude-sonnet-4 \
+  --tasks-dir tasks \
+  --output-dir results
 
-| Layer | What Is Evaluated | Mode |
-|-------|-------------------|------|
-| L1 | Tool selection — did the model call the right tool with the right arguments? | Single-turn |
-| L2 | Code quality — does generated Stylus code compile and pass unit tests? | Single-turn or agentic |
-| L3 | End-to-end task completion — full agentic loop with pass^k consistency | Agentic |
+# With pass^k (run each task 3 times for reliability scoring)
+python scripts/run_benchmark.py \
+  --layer l3 \
+  --model anthropic/claude-sonnet-4 \
+  --repeat 3
+```
 
-### Two Execution Modes
+Results are written to `results/<layer>_<model>.json`. A human-readable summary is printed to stdout.
 
-| Mode | Description |
-|------|-------------|
-| **Single-turn** | One prompt → one response. Used for L1 tool selection evaluation. |
-| **Agentic** | Full agent loop where the model can call tools iteratively until task complete. Used for L2/L3. |
+---
 
-### Component Map
+## Usage Examples
+
+### Run L1 with an explicit API key
+
+```bash
+python scripts/run_benchmark.py \
+  --layer l1 \
+  --model openai/gpt-4o \
+  --api-key sk-or-... \
+  --tasks-dir tasks \
+  --output-dir results
+```
+
+### Run all three layers in sequence
+
+```bash
+for layer in l1 l2 l3; do
+  python scripts/run_benchmark.py --layer $layer --model qwen/qwen3-235b-a22b:free
+done
+```
+
+### Run pass^k with 5 repeats (tau-bench style)
+
+```bash
+python scripts/run_benchmark.py \
+  --layer l3 \
+  --model anthropic/claude-sonnet-4 \
+  --repeat 5
+```
+
+### Load and inspect a saved result
+
+```python
+import json
+from pathlib import Path
+
+data = json.loads(Path("results/l1_anthropic_claude-sonnet-4.json").read_text())
+print(f"Overall accuracy: {data['overall_accuracy']:.1%}")
+print(f"By category: {data['by_category']}")
+```
+
+### Run the test suite
+
+```bash
+pytest tests/ -v
+```
+
+---
+
+## Project Structure
 
 ```
 ARBuilder-benchmarks/
@@ -69,7 +214,7 @@ ARBuilder-benchmarks/
 ├── harness/
 │   ├── agent.py               # Core agent loop (AgentHarness)
 │   ├── docker_env.py          # Per-task Docker container manager (DockerEnvironment)
-│   ├── providers.py           # LLM provider (OpenRouter)
+│   ├── providers.py           # LLM provider (OpenRouter, OpenAI-compatible)
 │   ├── task_loader.py         # YAML task loader (BenchmarkTask dataclass)
 │   ├── trajectory.py          # Conversation/tool-call logging
 │   └── tools/
@@ -81,82 +226,48 @@ ARBuilder-benchmarks/
 │   ├── tool_match.py          # L1 tool selection evaluator (L1Result, evaluate_tool_selection)
 │   ├── execution.py           # L2 execution evaluator (L2Result, evaluate_execution)
 │   └── report.py              # Report generation (L1Report)
-├── tasks/                     # L1/L2/L3 task definitions (YAML)
-├── docker/                    # Docker base image for task sandboxing
+├── tasks/
+│   ├── l1_tool_selection/     # 46 L1 task YAML files
+│   ├── l2_single_tool/        # 6 L2 task YAML files (with workspace/)
+│   └── l3_agentic/            # 8 L3 task YAML files (with workspace/ and hidden tests)
+├── docker/                    # Base Stylus dev image (Rust 1.91.0, cargo-stylus, wasm32)
 ├── scripts/
 │   └── run_benchmark.py       # CLI entry point
+├── docs/
+│   └── benchmark-report.md    # Initial results report (April 2026)
 └── tests/                     # pytest test suite
 ```
 
-## Usage Examples
-
-### Run L1 with a specific API key
-
-```bash
-python scripts/run_benchmark.py \
-  --layer l1 \
-  --model openai/gpt-4o \
-  --api-key sk-or-... \
-  --tasks-dir tasks \
-  --output-dir results
-```
-
-### Run the full test suite
-
-```bash
-pytest tests/ -v
-```
-
-### Load and inspect a saved report
-
-```python
-import json
-from pathlib import Path
-
-data = json.loads(Path("results/l1_anthropic_claude-sonnet-4.json").read_text())
-print(f"Overall accuracy: {data['overall_accuracy']:.1%}")
-print(f"By category: {data['by_category']}")
-```
+---
 
 ## Task Format (YAML)
 
-Each task lives in its own directory as `task.yaml`. Optional fields default as shown:
+Each task lives in its own directory as `task.yaml`:
 
 ```yaml
-id: l1-tool-001
-layer: L1                          # L1 | L2 | L3
-category: tool_selection
-difficulty: easy                   # easy | medium | hard
-prompt: "Which tool generates Stylus code?"
+id: l3-debug-storage-001
+layer: L3                          # L1 | L2 | L3
+category: debugging
+difficulty: medium                 # easy | medium | hard
+prompt: "Fix the contract. The get_balance function returns 0 after deposit is called."
 expected_tools:
-  - name: generate_stylus_code
+  - name: ask_stylus
+    required: true
+  - name: validate_stylus_code
     required: true
 validation:
-  fail_to_pass: []
-  pass_to_pass: []
+  fail_to_pass:
+    - test_deposit_updates_balance
+  pass_to_pass:
+    - test_initial_balance_zero
 docker_image: arbuilder-bench/stylus-base:latest
-setup_commands: []
+setup_commands:
+  - "cp /task/workspace/* /workspace/"
 ```
 
-If a `workspace/` directory exists alongside `task.yaml`, its path is automatically resolved into `BenchmarkTask.workspace_dir`.
+If a `workspace/` directory exists alongside `task.yaml`, its contents are automatically copied into the container before the agent starts.
 
-## Implemented Components
-
-| Component | File | Description |
-|-----------|------|-------------|
-| Agent Loop | `harness/agent.py` | Core agentic coding loop with tool execution and trajectory recording |
-| Docker Environment | `harness/docker_env.py` | Per-task container lifecycle: create, execute, copy_file, destroy; context manager support |
-| LLM Provider | `harness/providers.py` | OpenRouter HTTP client |
-| Task Loader | `harness/task_loader.py` | YAML-based task loader with `BenchmarkTask` dataclass |
-| Trajectory Logger | `harness/trajectory.py` | Records agent conversations and tool calls |
-| Tool Registry | `harness/tools/registry.py` | Maps tool names to schemas and handlers |
-| ARBuilder Tool Defs | `harness/tools/arbuilder_defs.py` | All 19 ARBuilder MCP tools in OpenAI format |
-| Base Tools | `harness/tools/base_tools.py` | Low-level Docker-env tools: bash, file_read, file_write, file_search |
-| MCP Client | `harness/tools/mcp_client.py` | Connects to ARBuilder MCP server via stdio; loads and proxies tool calls |
-| L1 Evaluator | `evaluation/tool_match.py` | Tool selection scoring (precision, recall, arg completeness) |
-| L2 Evaluator | `evaluation/execution.py` | Compilation and test pass rate scoring (L2Result, evaluate_execution) |
-| L1 Report | `evaluation/report.py` | Aggregated report with per-category accuracy and false call rate |
-| CLI Runner | `scripts/run_benchmark.py` | Command-line entry point for running benchmarks |
+---
 
 ## ARBuilder Tool Coverage (19 tools)
 
@@ -167,10 +278,20 @@ If a `workspace/` directory exists alongside `task.yaml`, its path is automatica
 | M3 dApp | `generate_backend`, `generate_frontend`, `generate_indexer`, `generate_oracle`, `orchestrate_dapp` |
 | M4 Orbit | `generate_orbit_config`, `generate_orbit_deployment`, `generate_validator_setup`, `ask_orbit`, `orchestrate_orbit` |
 
-## Tech Stack
+---
 
-Python 3.11+, httpx, PyYAML, Docker SDK for Python, MCP Python SDK, pytest
+## Design Principles
+
+| Principle | Source | Implementation |
+|-----------|--------|----------------|
+| Docker-per-task isolation | SWE-bench | Each task runs in a fresh container from `arbuilder-bench/stylus-base`; container destroyed after task |
+| fail-to-pass / pass-to-pass test splits | SWE-bench | L2/L3 tasks define both test sets; pass-to-pass catches regressions |
+| Tool name exact match + arg fuzzy match | BFCL | `evaluation/tool_match.py` scores tool selection with argument completeness and quality |
+| pass^k reliability metric | tau-bench | `--repeat N` runs each L3 task N times; pass^k = fraction of runs where all k pass |
+| Streaming for reliability | — | All provider calls use streaming to eliminate mid-generation timeout failures |
+
+---
 
 ## Design Spec
 
-See [`arbuilder_llm_benchmarking.docx`](arbuilder_llm_benchmarking.docx) for the full design specification.
+See [`docs/superpowers/specs/2026-04-05-arbuilder-llm-benchmark-design.md`](docs/superpowers/specs/2026-04-05-arbuilder-llm-benchmark-design.md) for the full design specification including task authoring guide, evaluation layer definitions, and delivery timeline.
