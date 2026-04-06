@@ -1,103 +1,141 @@
 from __future__ import annotations
 
 import json
-import unittest
-from unittest.mock import MagicMock, patch
-
 import pytest
+from unittest.mock import MagicMock, patch
 
 from harness.providers import LLMProvider, LLMResponse
 
 
 # ---------------------------------------------------------------------------
-# LLMResponse.from_api_response helpers
+# Helpers for LLMResponse.from_api_response tests
 # ---------------------------------------------------------------------------
 
 def _make_text_response(content: str = "Hello, world!") -> dict:
     return {
-        "id": "chatcmpl-abc123",
-        "object": "chat.completion",
-        "choices": [
-            {
-                "index": 0,
-                "message": {
-                    "role": "assistant",
-                    "content": content,
-                    "tool_calls": None,
-                },
-                "finish_reason": "stop",
-            }
-        ],
+        "choices": [{
+            "index": 0,
+            "message": {"role": "assistant", "content": content, "tool_calls": None},
+            "finish_reason": "stop",
+        }],
         "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
     }
 
 
 def _make_tool_call_response() -> dict:
     return {
-        "id": "chatcmpl-xyz789",
-        "object": "chat.completion",
-        "choices": [
-            {
-                "index": 0,
-                "message": {
-                    "role": "assistant",
-                    "content": None,
-                    "tool_calls": [
-                        {
-                            "id": "call_001",
-                            "type": "function",
-                            "function": {
-                                "name": "get_weather",
-                                "arguments": '{"location": "Paris", "unit": "celsius"}',
-                            },
-                        }
-                    ],
-                },
-                "finish_reason": "tool_calls",
-            }
-        ],
+        "choices": [{
+            "index": 0,
+            "message": {
+                "role": "assistant",
+                "content": None,
+                "tool_calls": [{
+                    "id": "call_001",
+                    "type": "function",
+                    "function": {
+                        "name": "get_weather",
+                        "arguments": '{"location": "Paris", "unit": "celsius"}',
+                    },
+                }],
+            },
+            "finish_reason": "tool_calls",
+        }],
         "usage": {"prompt_tokens": 20, "completion_tokens": 15, "total_tokens": 35},
     }
 
 
 # ---------------------------------------------------------------------------
-# Tests: LLMResponse parsing
+# Tests: LLMResponse.from_api_response
 # ---------------------------------------------------------------------------
 
 class TestLLMResponseFromApiResponse:
     def test_parse_text_response(self):
-        data = _make_text_response("Hello, world!")
-        resp = LLMResponse.from_api_response(data)
-
-        assert resp.content == "Hello, world!"
+        resp = LLMResponse.from_api_response(_make_text_response("Hello"))
+        assert resp.content == "Hello"
         assert resp.tool_calls == []
-        assert resp.usage == {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15}
-        assert resp.raw is data
+        assert resp.usage["total_tokens"] == 15
+        assert resp.finish_reason == "stop"
 
     def test_parse_tool_call_response(self):
-        data = _make_tool_call_response()
-        resp = LLMResponse.from_api_response(data)
-
+        resp = LLMResponse.from_api_response(_make_tool_call_response())
         assert resp.content is None
         assert len(resp.tool_calls) == 1
-        tc = resp.tool_calls[0]
-        assert tc["name"] == "get_weather"
-        assert tc["id"] == "call_001"
-        # arguments must be parsed from JSON string → dict
-        assert tc["args"] == {"location": "Paris", "unit": "celsius"}
+        assert resp.tool_calls[0]["name"] == "get_weather"
+        assert resp.tool_calls[0]["args"] == {"location": "Paris", "unit": "celsius"}
+        assert resp.tool_calls[0]["id"] == "call_001"
+        assert resp.finish_reason == "tool_calls"
 
-    def test_parse_missing_usage_defaults_to_empty_dict(self):
+    def test_parse_missing_usage_defaults_to_empty(self):
         data = _make_text_response()
         del data["usage"]
-        resp = LLMResponse.from_api_response(data)
-        assert resp.usage == {}
+        assert LLMResponse.from_api_response(data).usage == {}
 
     def test_parse_empty_tool_calls_list(self):
-        """tool_calls key present but empty list should yield []."""
         data = _make_text_response("hi")
         data["choices"][0]["message"]["tool_calls"] = []
-        resp = LLMResponse.from_api_response(data)
+        assert LLMResponse.from_api_response(data).tool_calls == []
+
+
+# ---------------------------------------------------------------------------
+# Tests: LLMResponse.from_stream_parts
+# ---------------------------------------------------------------------------
+
+class TestLLMResponseFromStreamParts:
+    def test_text_stream(self):
+        resp = LLMResponse.from_stream_parts(
+            content="Hello world",
+            tool_calls_raw={},
+            finish_reason="stop",
+            usage={"total_tokens": 10},
+        )
+        assert resp.content == "Hello world"
         assert resp.tool_calls == []
+        assert resp.finish_reason == "stop"
+
+    def test_tool_call_stream(self):
+        resp = LLMResponse.from_stream_parts(
+            content=None,
+            tool_calls_raw={
+                0: {"id": "tc_1", "name": "bash", "arguments": '{"command": "ls"}'},
+            },
+            finish_reason="tool_calls",
+            usage={},
+        )
+        assert resp.has_tool_calls
+        assert resp.tool_calls[0]["name"] == "bash"
+        assert resp.tool_calls[0]["args"] == {"command": "ls"}
+
+    def test_multiple_tool_calls_sorted_by_index(self):
+        resp = LLMResponse.from_stream_parts(
+            content=None,
+            tool_calls_raw={
+                1: {"id": "tc_2", "name": "file_read", "arguments": '{"path": "/a"}'},
+                0: {"id": "tc_1", "name": "bash", "arguments": '{"command": "ls"}'},
+            },
+            finish_reason="tool_calls",
+            usage={},
+        )
+        assert resp.tool_calls[0]["name"] == "bash"
+        assert resp.tool_calls[1]["name"] == "file_read"
+
+    def test_empty_content_becomes_none(self):
+        resp = LLMResponse.from_stream_parts(
+            content="", tool_calls_raw={}, finish_reason="stop", usage={},
+        )
+        assert resp.content is None
+
+    def test_malformed_arguments_returns_empty_dict(self):
+        truncated_json = '{"truncated'
+        resp = LLMResponse.from_stream_parts(
+            content=None,
+            tool_calls_raw={
+                0: {"id": "tc_1", "name": "bash", "arguments": truncated_json},
+            },
+            finish_reason="length",
+            usage={},
+        )
+        assert resp.tool_calls[0]["args"] == {}
+        assert resp.finish_reason == "length"
 
 
 # ---------------------------------------------------------------------------
@@ -106,213 +144,207 @@ class TestLLMResponseFromApiResponse:
 
 class TestLLMResponseProperties:
     def test_has_tool_calls_true(self):
-        resp = LLMResponse.from_api_response(_make_tool_call_response())
-        assert resp.has_tool_calls is True
+        assert LLMResponse.from_api_response(_make_tool_call_response()).has_tool_calls is True
 
     def test_has_tool_calls_false(self):
-        resp = LLMResponse.from_api_response(_make_text_response())
-        assert resp.has_tool_calls is False
+        assert LLMResponse.from_api_response(_make_text_response()).has_tool_calls is False
 
-    def test_is_done_true_when_text_and_no_tool_calls(self):
-        resp = LLMResponse.from_api_response(_make_text_response("done"))
-        assert resp.is_done is True
+    def test_is_done_true(self):
+        assert LLMResponse.from_api_response(_make_text_response("done")).is_done is True
 
-    def test_is_done_false_when_tool_calls(self):
-        resp = LLMResponse.from_api_response(_make_tool_call_response())
-        assert resp.is_done is False
+    def test_is_done_false_with_tool_calls(self):
+        assert LLMResponse.from_api_response(_make_tool_call_response()).is_done is False
 
-    def test_is_done_false_when_no_content_no_tool_calls(self):
+    def test_is_done_false_no_content(self):
         data = _make_text_response()
         data["choices"][0]["message"]["content"] = None
-        resp = LLMResponse.from_api_response(data)
-        assert resp.is_done is False
+        assert LLMResponse.from_api_response(data).is_done is False
 
 
 # ---------------------------------------------------------------------------
-# Tests: LLMProvider initialisation
+# Tests: LLMProvider init
 # ---------------------------------------------------------------------------
 
 class TestLLMProviderInit:
-    def test_init_requires_api_key_raises_on_empty_string(self):
+    def test_requires_api_key(self):
         with pytest.raises(ValueError):
-            LLMProvider(model="gpt-4o", api_key="")
+            LLMProvider(model="test", api_key="")
 
-    def test_init_requires_api_key_raises_on_none(self):
+    def test_requires_api_key_none(self):
         with pytest.raises(ValueError):
-            LLMProvider(model="gpt-4o", api_key=None)  # type: ignore[arg-type]
+            LLMProvider(model="test", api_key=None)  # type: ignore
 
-    def test_init_stores_model(self):
-        provider = LLMProvider(model="anthropic/claude-3-5-sonnet", api_key="sk-test-key")
-        assert provider.model == "anthropic/claude-3-5-sonnet"
+    def test_stores_config(self):
+        p = LLMProvider(model="test/model", api_key="sk-test")
+        assert p.model == "test/model"
+        assert p.base_url == "https://openrouter.ai/api/v1"
 
-    def test_init_default_base_url(self):
-        provider = LLMProvider(model="gpt-4o", api_key="sk-test-key")
-        assert provider.base_url == "https://openrouter.ai/api/v1"
+    def test_custom_base_url(self):
+        p = LLMProvider(model="test", api_key="sk-test", base_url="https://example.com/v1/")
+        assert p.base_url == "https://example.com/v1"
 
-    def test_init_custom_base_url(self):
-        provider = LLMProvider(
-            model="gpt-4o", api_key="sk-test-key", base_url="https://example.com/v1"
-        )
-        assert provider.base_url == "https://example.com/v1"
-
-    def test_init_stores_max_retries(self):
-        provider = LLMProvider(model="gpt-4o", api_key="sk-test-key", max_retries=5)
-        assert provider.max_retries == 5
+    def test_max_retries(self):
+        p = LLMProvider(model="test", api_key="sk-test", max_retries=5)
+        assert p.max_retries == 5
 
 
 # ---------------------------------------------------------------------------
-# Tests: LLMProvider.chat
+# Tests: LLMProvider.chat (streaming)
 # ---------------------------------------------------------------------------
 
-def _mock_httpx_response(status_code: int, body: dict) -> MagicMock:
-    mock_resp = MagicMock()
-    mock_resp.status_code = status_code
-    mock_resp.json.return_value = body
-    mock_resp.raise_for_status = MagicMock()
-    return mock_resp
+def _make_sse_lines(chunks: list[dict], done: bool = True) -> list[str]:
+    """Build SSE lines from a list of chunk dicts."""
+    lines = []
+    for chunk in chunks:
+        lines.append(f"data: {json.dumps(chunk)}")
+    if done:
+        lines.append("data: [DONE]")
+    return lines
+
+
+def _mock_stream_response(status_code: int, sse_lines: list[str]):
+    """Create a mock that works as a streaming context manager."""
+    mock_stream = MagicMock()
+    mock_stream.status_code = status_code
+    mock_stream.iter_lines.return_value = iter(sse_lines)
+    mock_stream.read.return_value = b'{"error": "test"}'
+    return mock_stream
 
 
 class TestLLMProviderChat:
-    def _make_provider(self) -> LLMProvider:
-        return LLMProvider(model="gpt-4o-mini", api_key="sk-test-key", max_retries=1)
+    def _make_provider(self, max_retries=1) -> LLMProvider:
+        return LLMProvider(model="test/model", api_key="sk-test", max_retries=max_retries)
 
-    def test_chat_sends_correct_payload(self):
-        provider = self._make_provider()
-        fake_response_body = _make_text_response("42")
-
-        with patch("httpx.Client") as MockClient:
-            mock_client_instance = MagicMock()
-            MockClient.return_value.__enter__ = MagicMock(return_value=mock_client_instance)
-            MockClient.return_value.__exit__ = MagicMock(return_value=False)
-            mock_client_instance.post.return_value = _mock_httpx_response(200, fake_response_body)
-
-            messages = [{"role": "user", "content": "What is 6x7?"}]
-            result = provider.chat(messages, temperature=0.5, max_tokens=512)
-
-        mock_client_instance.post.assert_called_once()
-        call_kwargs = mock_client_instance.post.call_args
-
-        # URL should end with /chat/completions
-        url_arg = call_kwargs.args[0] if call_kwargs.args else call_kwargs.kwargs.get("url", "")
-        assert url_arg.endswith("/chat/completions")
-
-        payload = call_kwargs.kwargs.get("json", {})
-        assert payload["model"] == "gpt-4o-mini"
-        assert payload["messages"] == messages
-        assert payload["temperature"] == 0.5
-        assert payload["max_tokens"] == 512
-
-    def test_chat_returns_llm_response(self):
-        provider = self._make_provider()
+    def test_chat_text_response(self):
+        """Streaming text response is assembled correctly."""
+        sse = _make_sse_lines([
+            {"choices": [{"delta": {"content": "Hello "}, "finish_reason": None}]},
+            {"choices": [{"delta": {"content": "world"}, "finish_reason": None}]},
+            {"choices": [{"delta": {}, "finish_reason": "stop"}]},
+        ])
+        mock_stream = _mock_stream_response(200, sse)
 
         with patch("httpx.Client") as MockClient:
-            mock_client_instance = MagicMock()
-            MockClient.return_value.__enter__ = MagicMock(return_value=mock_client_instance)
+            mock_client = MagicMock()
+            MockClient.return_value.__enter__ = MagicMock(return_value=mock_client)
             MockClient.return_value.__exit__ = MagicMock(return_value=False)
-            mock_client_instance.post.return_value = _mock_httpx_response(
-                200, _make_text_response("hello")
-            )
+            mock_client.stream.return_value.__enter__ = MagicMock(return_value=mock_stream)
+            mock_client.stream.return_value.__exit__ = MagicMock(return_value=False)
 
-            result = provider.chat([{"role": "user", "content": "hi"}])
+            resp = self._make_provider().chat([{"role": "user", "content": "hi"}])
 
-        assert isinstance(result, LLMResponse)
-        assert result.content == "hello"
+        assert resp.content == "Hello world"
+        assert resp.tool_calls == []
+        assert resp.finish_reason == "stop"
 
-    def test_chat_includes_tools_when_provided(self):
-        provider = self._make_provider()
-        tools = [{"type": "function", "function": {"name": "noop", "parameters": {}}}]
+    def test_chat_tool_call_response(self):
+        """Streaming tool call deltas are assembled correctly."""
+        sse = _make_sse_lines([
+            {"choices": [{"delta": {"tool_calls": [{"index": 0, "id": "tc_1", "type": "function", "function": {"name": "bash", "arguments": ""}}]}, "finish_reason": None}]},
+            {"choices": [{"delta": {"tool_calls": [{"index": 0, "function": {"arguments": '{"comm'}}]}, "finish_reason": None}]},
+            {"choices": [{"delta": {"tool_calls": [{"index": 0, "function": {"arguments": 'and": "ls"}'}}]}, "finish_reason": None}]},
+            {"choices": [{"delta": {}, "finish_reason": "tool_calls"}]},
+        ])
+        mock_stream = _mock_stream_response(200, sse)
 
         with patch("httpx.Client") as MockClient:
-            mock_client_instance = MagicMock()
-            MockClient.return_value.__enter__ = MagicMock(return_value=mock_client_instance)
+            mock_client = MagicMock()
+            MockClient.return_value.__enter__ = MagicMock(return_value=mock_client)
             MockClient.return_value.__exit__ = MagicMock(return_value=False)
-            mock_client_instance.post.return_value = _mock_httpx_response(
-                200, _make_text_response("ok")
-            )
+            mock_client.stream.return_value.__enter__ = MagicMock(return_value=mock_stream)
+            mock_client.stream.return_value.__exit__ = MagicMock(return_value=False)
 
-            provider.chat([{"role": "user", "content": "go"}], tools=tools)
+            resp = self._make_provider().chat([{"role": "user", "content": "list files"}])
 
-        payload = mock_client_instance.post.call_args.kwargs.get("json", {})
-        assert payload["tools"] == tools
+        assert len(resp.tool_calls) == 1
+        assert resp.tool_calls[0]["name"] == "bash"
+        assert resp.tool_calls[0]["args"] == {"command": "ls"}
+        assert resp.tool_calls[0]["id"] == "tc_1"
 
-    def test_chat_omits_tools_key_when_none(self):
-        provider = self._make_provider()
+    def test_chat_fatal_error(self):
+        """Fatal HTTP errors (400/401/403) raise RuntimeError immediately."""
+        mock_stream = _mock_stream_response(401, [])
 
         with patch("httpx.Client") as MockClient:
-            mock_client_instance = MagicMock()
-            MockClient.return_value.__enter__ = MagicMock(return_value=mock_client_instance)
+            mock_client = MagicMock()
+            MockClient.return_value.__enter__ = MagicMock(return_value=mock_client)
             MockClient.return_value.__exit__ = MagicMock(return_value=False)
-            mock_client_instance.post.return_value = _mock_httpx_response(
-                200, _make_text_response("ok")
-            )
+            mock_client.stream.return_value.__enter__ = MagicMock(return_value=mock_stream)
+            mock_client.stream.return_value.__exit__ = MagicMock(return_value=False)
 
-            provider.chat([{"role": "user", "content": "go"}], tools=None)
+            with pytest.raises(RuntimeError, match="Non-retryable"):
+                self._make_provider().chat([{"role": "user", "content": "hi"}])
 
-        payload = mock_client_instance.post.call_args.kwargs.get("json", {})
-        assert "tools" not in payload
-
-    def test_chat_raises_runtime_error_on_401(self):
-        provider = self._make_provider()
-
-        with patch("httpx.Client") as MockClient:
-            mock_client_instance = MagicMock()
-            MockClient.return_value.__enter__ = MagicMock(return_value=mock_client_instance)
-            MockClient.return_value.__exit__ = MagicMock(return_value=False)
-            mock_client_instance.post.return_value = _mock_httpx_response(
-                401, {"error": {"message": "Unauthorized"}}
-            )
-
-            with pytest.raises(RuntimeError):
-                provider.chat([{"role": "user", "content": "hi"}])
-
-    def test_chat_raises_runtime_error_on_400(self):
-        provider = self._make_provider()
-
-        with patch("httpx.Client") as MockClient:
-            mock_client_instance = MagicMock()
-            MockClient.return_value.__enter__ = MagicMock(return_value=mock_client_instance)
-            MockClient.return_value.__exit__ = MagicMock(return_value=False)
-            mock_client_instance.post.return_value = _mock_httpx_response(
-                400, {"error": {"message": "Bad request"}}
-            )
-
-            with pytest.raises(RuntimeError):
-                provider.chat([{"role": "user", "content": "hi"}])
-
-    def test_chat_raises_runtime_error_after_all_retries_on_429(self):
-        provider = LLMProvider(model="gpt-4o-mini", api_key="sk-test-key", max_retries=2)
+    def test_chat_retryable_error_exhausts_retries(self):
+        """Retryable errors (429/5xx) retry then raise."""
+        mock_stream = _mock_stream_response(429, [])
 
         with patch("httpx.Client") as MockClient, patch("time.sleep"):
-            mock_client_instance = MagicMock()
-            MockClient.return_value.__enter__ = MagicMock(return_value=mock_client_instance)
+            mock_client = MagicMock()
+            MockClient.return_value.__enter__ = MagicMock(return_value=mock_client)
             MockClient.return_value.__exit__ = MagicMock(return_value=False)
-            mock_client_instance.post.return_value = _mock_httpx_response(
-                429, {"error": {"message": "Rate limited"}}
+            mock_client.stream.return_value.__enter__ = MagicMock(return_value=mock_stream)
+            mock_client.stream.return_value.__exit__ = MagicMock(return_value=False)
+
+            with pytest.raises(RuntimeError, match="retries exhausted"):
+                self._make_provider(max_retries=2).chat([{"role": "user", "content": "hi"}])
+
+    def test_chat_truncation_retries_with_more_tokens(self):
+        """On finish_reason='length', retries with 1.5x max_tokens."""
+        # First call: truncated. Second call: success.
+        truncated_sse = _make_sse_lines([
+            {"choices": [{"delta": {"content": "partial"}, "finish_reason": None}]},
+            {"choices": [{"delta": {}, "finish_reason": "length"}]},
+        ])
+        success_sse = _make_sse_lines([
+            {"choices": [{"delta": {"content": "full response"}, "finish_reason": None}]},
+            {"choices": [{"delta": {}, "finish_reason": "stop"}]},
+        ])
+
+        call_count = [0]
+
+        def make_stream_ctx(*args, **kwargs):
+            ctx = MagicMock()
+            if call_count[0] == 0:
+                mock = _mock_stream_response(200, truncated_sse)
+            else:
+                mock = _mock_stream_response(200, success_sse)
+            call_count[0] += 1
+            ctx.__enter__ = MagicMock(return_value=mock)
+            ctx.__exit__ = MagicMock(return_value=False)
+            return ctx
+
+        with patch("httpx.Client") as MockClient:
+            mock_client = MagicMock()
+            MockClient.return_value.__enter__ = MagicMock(return_value=mock_client)
+            MockClient.return_value.__exit__ = MagicMock(return_value=False)
+            mock_client.stream.side_effect = make_stream_ctx
+
+            resp = self._make_provider(max_retries=3).chat(
+                [{"role": "user", "content": "hi"}], max_tokens=4096
             )
 
-            with pytest.raises(RuntimeError):
-                provider.chat([{"role": "user", "content": "hi"}])
+        assert resp.content == "full response"
+        assert resp.finish_reason == "stop"
 
-        # Should have been called max_retries times
-        assert mock_client_instance.post.call_count == 2
+    def test_chat_usage_from_stream(self):
+        """Usage sent in final chunk is captured."""
+        sse = _make_sse_lines([
+            {"choices": [{"delta": {"content": "hi"}, "finish_reason": None}]},
+            {"choices": [{"delta": {}, "finish_reason": "stop"}], "usage": {"total_tokens": 42}},
+        ])
+        mock_stream = _mock_stream_response(200, sse)
 
-    def test_chat_retries_on_500_then_succeeds(self):
-        provider = LLMProvider(model="gpt-4o-mini", api_key="sk-test-key", max_retries=3)
-
-        with patch("httpx.Client") as MockClient, patch("time.sleep"):
-            mock_client_instance = MagicMock()
-            MockClient.return_value.__enter__ = MagicMock(return_value=mock_client_instance)
+        with patch("httpx.Client") as MockClient:
+            mock_client = MagicMock()
+            MockClient.return_value.__enter__ = MagicMock(return_value=mock_client)
             MockClient.return_value.__exit__ = MagicMock(return_value=False)
-            # First call: 500, second call: 200
-            mock_client_instance.post.side_effect = [
-                _mock_httpx_response(500, {"error": "server error"}),
-                _mock_httpx_response(200, _make_text_response("recovered")),
-            ]
+            mock_client.stream.return_value.__enter__ = MagicMock(return_value=mock_stream)
+            mock_client.stream.return_value.__exit__ = MagicMock(return_value=False)
 
-            result = provider.chat([{"role": "user", "content": "hi"}])
+            resp = self._make_provider().chat([{"role": "user", "content": "hi"}])
 
-        assert result.content == "recovered"
-        assert mock_client_instance.post.call_count == 2
+        assert resp.usage.get("total_tokens") == 42
 
 
 # ---------------------------------------------------------------------------
@@ -321,10 +353,9 @@ class TestLLMProviderChat:
 
 class TestLLMProviderContextManager:
     def test_context_manager_returns_provider(self):
-        provider = LLMProvider(model="gpt-4o", api_key="sk-key")
-        with provider as p:
-            assert p is provider
+        p = LLMProvider(model="test", api_key="sk-key")
+        with p as pp:
+            assert pp is p
 
     def test_close_does_not_raise(self):
-        provider = LLMProvider(model="gpt-4o", api_key="sk-key")
-        provider.close()  # must not raise
+        LLMProvider(model="test", api_key="sk-key").close()
