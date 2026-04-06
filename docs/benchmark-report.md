@@ -20,10 +20,10 @@ The benchmark is structured as three progressive evaluation layers, each testing
 Each task presents a Stylus development prompt and the full set of 19 ARBuilder MCP tool definitions. The model must respond with tool calls. Scoring uses exact match on tool names and fuzzy match on required arguments, following BFCL methodology. No code is executed at this layer.
 
 **L2 — Single-Tool Execution (6 tasks, up to 3 turns)**
-The model makes a single primary tool call (e.g., `generate_stylus_code`) and the output is executed inside a Docker container. Scoring is binary: does the generated code compile (`cargo check`) and pass the designated tests? The agent has up to 2 feedback-driven retries per task.
+The model makes a single primary tool call (e.g., `generate_stylus_code`) and the output is executed inside a Docker container. The agent has up to 2 feedback-driven retries per task. In the current task set, scoring is compilation-only (`cargo check --target wasm32-unknown-unknown`). The evaluator supports fail-to-pass/pass-to-pass test splits, but test data has not yet been authored for L2 tasks.
 
 **L3 — Agentic Task Completion (8 tasks, up to 15 turns)**
-The model drives a full agent loop, choosing tools and responding to compiler output iteratively until the task is complete or the turn limit is reached. Scoring is binary per task (all `fail_to_pass` tests pass, no `pass_to_pass` regressions). The `--repeat` flag enables pass^k scoring (tau-bench style) for reliability measurement; the results below use `--repeat 1` (single run per task).
+The model drives a full agent loop, choosing tools and responding to compiler output iteratively until the task is complete or the turn limit is reached. In the current task set, scoring is compilation-only. The evaluator supports fail-to-pass/pass-to-pass test-based scoring; test data is planned for a future release. The `--repeat` flag enables pass^k scoring (tau-bench style) for reliability measurement; the results below use `--repeat 1` (single run per task).
 
 ### Scoring
 
@@ -91,7 +91,7 @@ Notes:
 Notes:
 - GLM-5 leads overall at 50%, driven by 100% debugging completion and stronger turn efficiency (5.2 avg vs 5.7 for others).
 - MiniMax achieves 100% debugging but 0% creation — it generates code that does not compile on the first attempt and does not recover within the turn budget for creation tasks.
-- Qwen's 67% debugging (vs. 100% for others) reflects 1 rate-limit error mid-trajectory; the task was abandoned when the provider returned an error during a tool call.
+- Qwen's 67% debugging (vs. 100% for others) reflects 1 rate-limit error; the task (`l3-debug-storage-002`) never started due to HTTP 429 before the first LLM call.
 - Feature addition is 0% across all models. The agent consistently adds the new feature but introduces a compilation error elsewhere in the contract that it cannot resolve within 15 turns.
 
 ---
@@ -146,11 +146,13 @@ Based on these results, the highest-value areas for ARBuilder tooling are:
 
 2. **No "without ARBuilder" baseline yet.** The design spec defines a "without ARBuilder" mode (bash + file tools only, no MCP tools) to measure ARBuilder's value-add directly. All results in this report are "with ARBuilder" mode.
 
-3. **Rate-limit noise on free models.** Qwen's free-tier failures affect 3 tasks across L2 and L3. Results should be interpreted with this caveat.
+3. **Rate-limit noise on free models.** Qwen's free-tier failures affect 4 tasks (2 in L2, 2 in L3 — tasks never started due to 429 errors). Results should be interpreted with this caveat.
 
 4. **Single run per task (repeat=1).** pass^k scoring requires repeat>1. All L3 results reflect a single run. Reliability scores (pass^3 or pass^5) are not yet available.
 
-5. **No cost or latency comparison.** Token counts and latency were logged but not analyzed in this report. A future report will include cost-efficiency (accuracy per dollar) analysis.
+5. **Compilation-only evaluation for L2/L3.** Current L2/L3 tasks check only whether generated code compiles, not whether it is functionally correct. The evaluator supports fail-to-pass/pass-to-pass test splits, but test data has not yet been authored. Results should be read as "compilation success rate," not "functional correctness rate."
+
+6. **No cost or latency comparison.** Token counts and latency were logged but not analyzed in this report. A future report will include cost-efficiency (accuracy per dollar) analysis.
 
 ---
 

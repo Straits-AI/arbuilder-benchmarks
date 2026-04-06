@@ -8,7 +8,7 @@ A standalone benchmarking framework that evaluates LLMs on Stylus smart contract
 
 | Metric | Value |
 |--------|-------|
-| Total tests | 136 |
+| Unit tests | 136 |
 | Total tasks | 60 |
 | L1 tasks | 46 |
 | L2 tasks | 6 |
@@ -92,7 +92,7 @@ A standalone benchmarking framework that evaluates LLMs on Stylus smart contract
 | GLM-5 | 50.0% | 33% | 100% | 0% | 5.2 |
 | MiniMax M2.7 | 37.5% | 0% | 100% | 0% | 5.7 |
 
-*Qwen L3 debugging affected by 1 rate-limit error. Feature addition (0% all models) is the hardest open problem.*
+*Qwen L3 affected by 2 rate-limit errors (1 debugging, 1 creation — tasks never started). Feature addition (0% all models) is the hardest open problem.*
 
 Full analysis and methodology: [docs/benchmark-report.md](docs/benchmark-report.md)
 
@@ -112,7 +112,7 @@ cp .env.example .env   # add your OPENROUTER_API_KEY
 ### Build the Docker Base Image
 
 ```bash
-docker build -t arbuilder-bench/stylus-base:latest docker/
+docker build -t arbuilder-bench/stylus-base:latest docker/base/
 ```
 
 ### Run Benchmarks
@@ -225,11 +225,12 @@ ARBuilder-benchmarks/
 ├── evaluation/
 │   ├── tool_match.py          # L1 tool selection evaluator (L1Result, evaluate_tool_selection)
 │   ├── execution.py           # L2 execution evaluator (L2Result, evaluate_execution)
-│   └── report.py              # Report generation (L1Report)
+│   ├── task_completion.py     # L3 task completion evaluator (L3Result, compute_pass_k)
+│   └── report.py              # Report generation (L1Report, L2Report, L3Report)
 ├── tasks/
 │   ├── l1_tool_selection/     # 46 L1 task YAML files
 │   ├── l2_single_tool/        # 6 L2 task YAML files (with workspace/)
-│   └── l3_agentic/            # 8 L3 task YAML files (with workspace/ and hidden tests)
+│   └── l3_agentic/            # 8 L3 task YAML files (with workspace/ and ground_truth/)
 ├── docker/                    # Base Stylus dev image (Rust 1.91.0, cargo-stylus, wasm32)
 ├── scripts/
 │   └── run_benchmark.py       # CLI entry point
@@ -245,24 +246,25 @@ ARBuilder-benchmarks/
 Each task lives in its own directory as `task.yaml`:
 
 ```yaml
-id: l3-debug-storage-001
-layer: L3                          # L1 | L2 | L3
-category: debugging
-difficulty: medium                 # easy | medium | hard
-prompt: "Fix the contract. The get_balance function returns 0 after deposit is called."
+id: "l3-debug-storage-002"
+layer: "l3_agentic"
+category: "debugging"
+difficulty: "easy"
+prompt: |
+  This Stylus contract has a bug. The deposit function doesn't persist changes.
+  Read the code, find the bug, fix it, and verify it compiles.
 expected_tools:
-  - name: ask_stylus
-    required: true
-  - name: validate_stylus_code
-    required: true
+  - name: "ask_stylus"
+    required_args: ["question"]
+also_accept:
+  - name: "get_stylus_context"
+    required_args: ["query"]
+docker_image: "arbuilder-bench/stylus-base:latest"
 validation:
-  fail_to_pass:
-    - test_deposit_updates_balance
-  pass_to_pass:
-    - test_initial_balance_zero
-docker_image: arbuilder-bench/stylus-base:latest
-setup_commands:
-  - "cp /task/workspace/* /workspace/"
+  compilation: true
+  tests:
+    fail_to_pass: []
+    pass_to_pass: []
 ```
 
 If a `workspace/` directory exists alongside `task.yaml`, its contents are automatically copied into the container before the agent starts.
@@ -285,7 +287,7 @@ If a `workspace/` directory exists alongside `task.yaml`, its contents are autom
 | Principle | Source | Implementation |
 |-----------|--------|----------------|
 | Docker-per-task isolation | SWE-bench | Each task runs in a fresh container from `arbuilder-bench/stylus-base`; container destroyed after task |
-| fail-to-pass / pass-to-pass test splits | SWE-bench | L2/L3 tasks define both test sets; pass-to-pass catches regressions |
+| fail-to-pass / pass-to-pass test splits | SWE-bench | Evaluator supports both test sets; current tasks use compilation-only (test data planned) |
 | Tool name exact match + arg fuzzy match | BFCL | `evaluation/tool_match.py` scores tool selection with argument completeness and quality |
 | pass^k reliability metric | tau-bench | `--repeat N` runs each L3 task N times; pass^k = fraction of runs where all k pass |
 | Streaming for reliability | — | All provider calls use streaming to eliminate mid-generation timeout failures |
